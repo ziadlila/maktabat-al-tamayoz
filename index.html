@@ -45,6 +45,14 @@
   .slogan{margin:0; color:var(--gold2); font-weight:900; font-size:1.3rem}
   .owner{margin:8px 0 0; color:#fff; font-weight:800; font-size:1.05rem}
   .tagline{margin:4px 0 0; color:#d7dde8; font-size:.92rem; font-weight:600}
+  .fb-btn{
+    display:inline-flex; align-items:center; gap:9px; margin-top:14px;
+    background:#1877f2; color:#fff; text-decoration:none; font-weight:900;
+    padding:11px 22px; border-radius:99px; font-size:1rem;
+    box-shadow:0 10px 26px rgba(24,119,242,.45); text-shadow:none;
+  }
+  .fb-btn:active{transform:scale(.97)}
+  .fb-btn svg{width:22px;height:22px;fill:#fff}
   .card{
     background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
     padding:20px 18px; margin-top:18px; backdrop-filter:blur(10px);
@@ -147,6 +155,10 @@
     <p class="slogan">التميز دايمًا معاك ✨</p>
     <p class="owner">الباشمهندس زياد عبداللطيف</p>
     <p class="tagline">مذكرات • كتب • دفاتر تحضير • حفلة التخرج — كلية التربية النوعية، جامعة الزقازيق</p>
+    <a class="fb-btn" href="https://www.facebook.com/share/1GFayN8V2r/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg>
+      تابعنا على فيسبوك
+    </a>
   </header>
 
   <div class="announce" id="announceBar"></div>
@@ -164,6 +176,7 @@
   <footer>
     مكتبة التميز © <span id="year"></span> — التميز دايمًا معاك ✨<br>
     تصميم وإعداد الباشمهندس زياد عبده<br>
+    <a href="https://www.facebook.com/share/1GFayN8V2r/" target="_blank" rel="noopener">صفحتنا على فيسبوك</a> •
     <a href="#admin" id="adminLink">دخول الإدارة</a>
   </footer>
 </div>

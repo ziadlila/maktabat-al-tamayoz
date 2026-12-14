@@ -1,6 +1,6 @@
 // مكتبة التميز — Service Worker لتثبيت التطبيق على الموبايل
 // الشبكة أولًا عشان أي تحديث يوصل فورًا، والكاش بديل لو النت قطع.
-const CACHE = "tamayoz-v24";
+const CACHE = "tamayoz-v25";
 const CORE = [
   "./",
   "./index.html",
@@ -8,7 +8,7 @@ const CORE = [
   "./assets/owner-photo.js",
   "./assets/logo-v2.js",
   "./assets/books-bg.js",
-  "./assets/icon.svg",
+  "./assets/icon-v2.svg",
   "./manifest.webmanifest"
 ];
 

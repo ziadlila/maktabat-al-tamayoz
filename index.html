@@ -153,11 +153,13 @@
   #splash.hide{opacity:0;pointer-events:none}
   #splash img{width:128px;height:128px;border-radius:50%;object-fit:contain;
     box-shadow:0 14px 36px rgba(80,62,20,.25);animation:splashPop .7s ease both}
-  #splash .s-title{font-size:2rem;font-weight:900;line-height:1.35;animation:splashUp .7s .1s ease both}
-  #splash .s-slogan{color:var(--gold2);font-weight:800;font-size:1.1rem;animation:splashUp .7s .2s ease both}
+  #splash .s-title{font-size:2.15rem;font-weight:900;line-height:1.35;animation:splashUp .7s .1s ease both;
+    background:linear-gradient(135deg,#8a5a00,#c98f2b 55%,#8a5a00);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  #splash .s-slogan{color:#0e7c66;font-weight:800;font-size:1.1rem;animation:splashUp .7s .2s ease both}
   #splash .spinner{width:44px;height:44px;border-radius:50%;margin:14px 0 4px;
     border:5px solid #ece2cc;border-top-color:var(--gold);animation:spin .8s linear infinite}
-  #splash .s-credit{color:var(--muted);font-weight:700;font-size:.95rem;animation:splashUp .7s .3s ease both}
+  #splash .s-credit{color:#1d4e89;font-weight:700;font-size:.95rem;animation:splashUp .7s .3s ease both}
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes splashPop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
   @keyframes splashUp{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}

@@ -37,6 +37,8 @@ export default {
       return json({ ok: false, error: "Invalid order" }, 400);
     if (!/^01[0-9]{9}$/.test(String(o.phone).replace(/[\s-]/g, "")))
       return json({ ok: false, error: "Invalid phone" }, 400);
+    if (!/^[0-9]{10,14}$/.test(String(o.operationNumber)))
+      return json({ ok: false, error: "Invalid operation number" }, 400);
     if (o.screenshot && String(o.screenshot).length > 900000)
       return json({ ok: false, error: "Screenshot too large" }, 413);
 

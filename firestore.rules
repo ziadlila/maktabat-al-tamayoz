@@ -40,8 +40,7 @@ service cloud.firestore {
         && request.resource.data.transferTo is string
         && request.resource.data.transferTo.size() <= 60
         && request.resource.data.operationNumber is string
-        && request.resource.data.operationNumber.size() >= 4
-        && request.resource.data.operationNumber.size() <= 30
+        && request.resource.data.operationNumber.matches('[0-9]{10,14}')
         && request.resource.data.status == 'جديد'
         && request.resource.data.createdAt == request.time
         && request.resource.data.screenshot is string

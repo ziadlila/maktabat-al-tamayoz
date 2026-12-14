@@ -477,21 +477,54 @@ function compressImage(file){
   });
 }
 
+/* مراجعة سكرين التحويل بقراءة النص اللي فيه (OCR):
+   لازم يظهر فيه رقم العملية أو رقم التحويل أو المبلغ */
+async function verifyScreenshot(dataUrl, operationNumber, transferTo, price){
+  try {
+    if (!window.Tesseract){
+      await new Promise((res, rej) => {
+        const sc = document.createElement("script");
+        sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+        sc.onload = res; sc.onerror = rej;
+        document.head.appendChild(sc);
+      });
+    }
+    const { data } = await window.Tesseract.recognize(dataUrl, "ara+eng");
+    const digits = (data.text || "")
+      .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+      .replace(/[^0-9]/g, "");
+    const transferDigits = String(transferTo).replace(/[^0-9]/g, "");
+    const priceDigits = String(Math.round(Number(price) || 0));
+    return digits.includes(operationNumber)
+        || (transferDigits.length >= 11 && digits.includes(transferDigits.slice(-11)))
+        || (priceDigits.length >= 2 && digits.includes(priceDigits));
+  } catch (e) {
+    console.warn("OCR فشل", e);
+    return false;
+  }
+}
+
 async function submitOrder(){
   clearErr();
   const fullName = $("#fullName").value.trim().replace(/\s+/g, " ");
   const phone = $("#phone").value.trim();
   const transferTo = $("#transferTo").value;
-  const operationNumber = $("#opNum").value.trim();
+  const operationNumber = $("#opNum").value.replace(/[\s-]/g, "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 
   if (fullName.split(" ").length < 4) return showErr("من فضلك اكتب اسمك رباعي (٤ أسماء).");
   if (!/^01[0-9]{9}$/.test(phone.replace(/[\s-]/g, ""))) return showErr("اكتب رقم موبايل مصري صحيح من ١١ رقم بيبدأ بـ 01.");
   if (!transferTo) return showErr("اختار الرقم اللي حوّلت عليه.");
-  if (operationNumber.length < 4) return showErr("اكتب رقم عملية التحويل.");
+  if (!/^[0-9]{10,14}$/.test(operationNumber)) return showErr("رقم العملية لازم يكون أرقام بس، من ١٠ لـ ١٤ رقم، زي ما هو مكتوب في رسالة التحويل بالظبط.");
   if (!state.screenshot) return showErr("لازم ترفق سكرين شوت التحويل.");
 
   const btn = $("#submitBtn");
-  btn.disabled = true; btn.textContent = "جاري الإرسال…";
+  btn.disabled = true; btn.textContent = "بنراجع سكرين التحويل…";
+  const shotOk = await verifyScreenshot(state.screenshot, operationNumber, transferTo, state.prices[state.product]);
+  if (!shotOk){
+    btn.disabled = false; btn.textContent = "تأكيد التسجيل ✅";
+    return showErr("السكرين ده مش باين فيه رقم العملية ولا مبلغ التحويل. ارفع سكرين رسالة التحويل نفسها ويكون رقم العملية والمبلغ ظاهرين فيها بوضوح.");
+  }
+  btn.textContent = "جاري الإرسال…";
   const order = {
     type: state.type, year: state.year, department: state.department,
     product: state.product, noteType: state.noteType, productLabel: productLabel(),
@@ -501,7 +534,7 @@ async function submitOrder(){
   };
   try {
     await saveOrder(order);
-    notifyTelegram(order); // تنبيه تيليجرام فوري — لو فشل، التسجيل نفسه محفوظ
+    await notifyTelegram(order); // تنبيه تيليجرام فوري قبل إظهار النجاح
     state.fullName = fullName;
     state.step = 5; render();
   } catch (e) {
@@ -642,8 +675,7 @@ async function notifyTelegram(order){
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(order),
-        keepalive: true
+        body: JSON.stringify(order)
       });
       if (res.ok) return;
     } catch (e) { console.warn("تنبيه تيليجرام فشل", e); }

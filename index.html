@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0e1420; --card:rgba(20,28,44,.88); --card2:#182238;
+    --bg:#0e1420; --card:rgba(20,28,44,.76); --card2:rgba(24,34,56,.9);
     --gold:#e8b64c; --gold2:#f5d07a; --text:#f4f1e8; --muted:#a9b2c3;
     --line:rgba(232,182,76,.25); --ok:#3ecf8e; --bad:#ff6b6b; --radius:18px;
   }
@@ -28,20 +28,23 @@
   .bg-photo{
     position:fixed; inset:0; z-index:-2; transform:scale(1.06);
     background-position:center 18%; background-size:cover; background-repeat:no-repeat;
-    filter:blur(1.2px) brightness(.8);
+    filter:blur(.6px) brightness(.94);
   }
   .bg-shade{
     position:fixed; inset:0; z-index:-1;
-    background:linear-gradient(180deg, rgba(10,14,24,.22) 0%, rgba(10,14,24,.55) 42%, rgba(10,14,24,.92) 78%, #0e1420 100%);
+    background:linear-gradient(180deg, rgba(10,14,24,.08) 0%, rgba(10,14,24,.34) 42%, rgba(10,14,24,.86) 80%, rgba(14,20,32,.96) 100%);
   }
   .wrap{max-width:520px; margin:0 auto; padding:14px 16px 44px}
-  header{text-align:center; padding:14px 8px 2px; text-shadow:0 2px 14px rgba(0,0,0,.75)}
+  header{text-align:center; padding:12px 4px 2px; text-shadow:0 2px 14px rgba(0,0,0,.75)}
+  .head-row{display:flex; align-items:center; gap:10px}
+  .head-text{flex:1; text-align:center}
+  .head-spacer{width:88px; flex:none}
   .avatar{
-    width:118px;height:118px;border-radius:50%;object-fit:contain;
+    width:88px;height:88px;flex:none;border-radius:50%;object-fit:contain;
     border:3px solid var(--gold); box-shadow:0 14px 40px rgba(0,0,0,.6);
     background:transparent;
   }
-  .welcome{margin:10px 0 0; font-size:.95rem; font-weight:700; color:#e8ecf3}
+  .welcome{margin:0; font-size:.95rem; font-weight:700; color:#e8ecf3}
   h1{margin:0; font-size:2.05rem; font-weight:900; letter-spacing:.5px; line-height:1.3}
   h1 .gold{color:var(--gold)}
   .slogan{margin:0; color:var(--gold2); font-weight:800; font-size:1.05rem}
@@ -161,10 +164,15 @@
 
 <div class="wrap">
   <header>
-    <img class="avatar" id="ownerAvatar" alt="لوجو مكتبة التميز">
-    <p class="welcome" id="welcomeText">أهلًا وسهلًا، أرحب بكم في</p>
-    <h1 id="libraryTitle">مكتبة <span class="gold">التميز</span></h1>
-    <p class="slogan" id="sloganText">التميز دايمًا معاك ✨</p>
+    <div class="head-row">
+      <img class="avatar" id="ownerAvatar" alt="لوجو مكتبة التميز">
+      <div class="head-text">
+        <p class="welcome" id="welcomeText">أهلًا وسهلًا، أرحب بكم في</p>
+        <h1 id="libraryTitle">مكتبة <span class="gold">التميز</span></h1>
+        <p class="slogan" id="sloganText">التميز دايمًا معاك ✨</p>
+      </div>
+      <div class="head-spacer"></div>
+    </div>
     <p class="tagline" id="taglineText">مذكرات • كتب • دفاتر تحضير • حفلة التخرج<br>كلية التربية النوعية — جامعة الزقازيق</p>
     <p class="credit" id="creditText">تصميم وإعداد البشمهندس Ziad Zizo</p>
     <div class="actions">
@@ -313,6 +321,8 @@ function render(){
   }
   else if (state.step === 3){
     const items = PRODUCTS
+      // العميل: كتب ودفاتر تحضير بس، من غير مذكرات ومن غير حفلة التخرج
+      .filter(p => state.type !== "عميل" || ["books", "prep"].includes(p.id))
       .filter(p => state.productMeta[p.id]?.visible !== false)
       .map(p => ({ ...p, label: state.productMeta[p.id]?.label || p.label,
                    value:p.id, sub: money(state.prices[p.id]) }));

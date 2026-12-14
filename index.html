@@ -868,7 +868,12 @@ async function showAdmin(){
       }
     });
     adminEl.querySelectorAll("[data-delete]").forEach(b => b.onclick = async () => {
-      if (!confirm("متأكد إنك عايز تحذف التسجيل ده نهائيًا؟")) return;
+      if (b.dataset.armed !== "1"){
+        b.dataset.armed = "1";
+        b.textContent = "⚠️ متأكد؟ اضغط تاني للحذف";
+        setTimeout(() => { b.dataset.armed = ""; b.textContent = "🗑️ حذف"; }, 4000);
+        return;
+      }
       const id = b.dataset.delete;
       if (f) await f.fs.deleteDoc(f.fs.doc(f.db, "orders", id));
       else {

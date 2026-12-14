@@ -145,9 +145,32 @@
   .mini{padding:9px 15px;border-radius:10px;border:1px solid #d8cfba;background:#fff;
         color:var(--text);font-family:inherit;font-weight:700;cursor:pointer;font-size:.88rem;margin:4px 0 4px 6px}
   .price-row{display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center;margin-top:10px}
+
+  /* ===== شاشة التحميل ===== */
+  #splash{position:fixed;inset:0;z-index:100;background:#f6f1e7;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    text-align:center;padding:24px;transition:opacity .5s ease}
+  #splash.hide{opacity:0;pointer-events:none}
+  #splash img{width:128px;height:128px;border-radius:50%;object-fit:contain;
+    box-shadow:0 14px 36px rgba(80,62,20,.25);animation:splashPop .7s ease both}
+  #splash .s-title{font-size:2rem;font-weight:900;line-height:1.35;animation:splashUp .7s .1s ease both}
+  #splash .s-slogan{color:var(--gold2);font-weight:800;font-size:1.1rem;animation:splashUp .7s .2s ease both}
+  #splash .spinner{width:44px;height:44px;border-radius:50%;margin:14px 0 4px;
+    border:5px solid #ece2cc;border-top-color:var(--gold);animation:spin .8s linear infinite}
+  #splash .s-credit{color:var(--muted);font-weight:700;font-size:.95rem;animation:splashUp .7s .3s ease both}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes splashPop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes splashUp{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
 </style>
 </head>
 <body>
+<div id="splash" aria-label="جاري التحميل">
+  <img id="splashLogo" alt="لوجو مكتبة التميز">
+  <div class="s-title">مكتبة التميز</div>
+  <div class="s-slogan">التميز دايمًا معاك ✨</div>
+  <div class="spinner"></div>
+  <div class="s-credit">تصميم وإعداد البشمهندس Ziad Zizo</div>
+</div>
 <div class="bg-photo" id="bgPhoto"></div>
 <div class="bg-shade"></div>
 
@@ -202,6 +225,13 @@
 <script src="firebase-config.js"></script>
 <script>
 "use strict";
+if (window.LIBRARY_LOGO){
+  document.getElementById("splashLogo").src = window.LIBRARY_LOGO;
+}
+setTimeout(() => {
+  const sp = document.getElementById("splash");
+  if (sp){ sp.classList.add("hide"); setTimeout(() => sp.remove(), 600); }
+}, 1800);
 if (window.BOOKS_BG){
   document.getElementById("bgPhoto").style.backgroundImage = `url(${window.BOOKS_BG})`;
 }

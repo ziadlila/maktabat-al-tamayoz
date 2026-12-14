@@ -28,16 +28,16 @@
   .bg-photo{
     position:fixed; inset:0; z-index:-2; transform:scale(1.06);
     background-position:center 18%; background-size:cover; background-repeat:no-repeat;
-    filter:blur(2.5px) brightness(.62);
+    filter:blur(1.2px) brightness(.8);
   }
   .bg-shade{
     position:fixed; inset:0; z-index:-1;
-    background:linear-gradient(180deg, rgba(10,14,24,.42) 0%, rgba(10,14,24,.72) 42%, rgba(10,14,24,.95) 78%, #0e1420 100%);
+    background:linear-gradient(180deg, rgba(10,14,24,.22) 0%, rgba(10,14,24,.55) 42%, rgba(10,14,24,.92) 78%, #0e1420 100%);
   }
   .wrap{max-width:520px; margin:0 auto; padding:14px 16px 44px}
   header{text-align:center; padding:14px 8px 2px; text-shadow:0 2px 14px rgba(0,0,0,.75)}
   .avatar{
-    width:92px;height:92px;border-radius:50%;object-fit:contain;
+    width:118px;height:118px;border-radius:50%;object-fit:contain;
     border:3px solid var(--gold); box-shadow:0 14px 40px rgba(0,0,0,.6);
     background:transparent;
   }
@@ -166,7 +166,7 @@
     <h1 id="libraryTitle">مكتبة <span class="gold">التميز</span></h1>
     <p class="slogan" id="sloganText">التميز دايمًا معاك ✨</p>
     <p class="tagline" id="taglineText">مذكرات • كتب • دفاتر تحضير • حفلة التخرج<br>كلية التربية النوعية — جامعة الزقازيق</p>
-    <p class="credit" id="creditText">تصميم وإعداد البشمهندس زياد عبدو</p>
+    <p class="credit" id="creditText">تصميم وإعداد البشمهندس Ziad Zizo</p>
     <div class="actions">
       <button class="install-btn hidden" id="installBtn" type="button">📲 ثبّت التطبيق على موبايلك</button>
       <a class="fb-btn" id="fbBtn" href="https://www.facebook.com/share/1GFayN8V2r/" target="_blank" rel="noopener">
@@ -191,7 +191,7 @@
 
   <footer>
     مكتبة التميز © <span id="year"></span> — التميز دايمًا معاك ✨<br>
-    تصميم وإعداد البشمهندس زياد عبدو<br>
+    تصميم وإعداد البشمهندس Ziad Zizo<br>
     <a id="fbFooter" href="https://www.facebook.com/share/1GFayN8V2r/" target="_blank" rel="noopener">صفحتنا على فيسبوك</a> •
     <a href="#admin" id="adminLink">دخول الإدارة</a>
   </footer>
@@ -235,7 +235,7 @@ const state = {
     title: "مكتبة التميز",
     slogan: "التميز دايمًا معاك ✨",
     tagline: "مذكرات • كتب • دفاتر تحضير • حفلة التخرج\nكلية التربية النوعية — جامعة الزقازيق",
-    credit: "تصميم وإعداد البشمهندس زياد عبدو",
+    credit: "تصميم وإعداد البشمهندس Ziad Zizo",
     facebookUrl: "https://www.facebook.com/share/1GFayN8V2r/"
   },
   productMeta: {},      // { notes:{label,visible}, ... } من لوحة الإدارة
@@ -540,7 +540,7 @@ function applySettings(data, { rerender = true } = {}){
   if (typeof data.announcement === "string") state.announcement = data.announcement;
   if (typeof data.registrationOpen === "boolean") state.registrationOpen = data.registrationOpen;
   if (data.ui) state.ui = { ...state.ui, ...data.ui };
-  state.ui.credit = (state.ui.credit || "").replace("الباشمهندس زياد عبده", "البشمهندس زياد عبدو");
+  state.ui.credit = (state.ui.credit || "").replace("الباشمهندس زياد عبده", "البشمهندس Ziad Zizo").replace("البشمهندس زياد عبدو", "البشمهندس Ziad Zizo");
   if (data.productMeta) state.productMeta = data.productMeta;
   if (data.customLogo) state.customLogo = data.customLogo;
   if (data.customBg) state.customBg = data.customBg;

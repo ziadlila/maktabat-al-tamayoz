@@ -149,7 +149,7 @@
   <header>
     <div class="credit">تصميم وإعداد الباشمهندس زياد عبده</div>
     <br>
-    <img class="avatar" id="ownerAvatar" alt="الباشمهندس زياد عبده">
+    <img class="avatar" id="ownerAvatar" alt="لوجو مكتبة التميز">
     <p class="welcome">أهلًا وسهلًا، أرحب بكم في</p>
     <h1>مكتبة <span class="gold">التميز</span></h1>
     <p class="slogan">التميز دايمًا معاك ✨</p>
@@ -182,12 +182,22 @@
 </div>
 
 <script src="assets/owner-photo.js"></script>
+<script src="assets/logo.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 "use strict";
 if (window.OWNER_PHOTO){
   document.getElementById("bgPhoto").style.backgroundImage = `url(${window.OWNER_PHOTO})`;
-  document.getElementById("ownerAvatar").src = window.OWNER_PHOTO;
+}
+if (window.LIBRARY_LOGO){
+  // الصورة المصغرة وأيقونة التطبيق = لوجو مكتبة التميز
+  document.getElementById("ownerAvatar").src = window.LIBRARY_LOGO;
+  const icon = document.createElement("link");
+  icon.rel = "icon"; icon.type = "image/jpeg"; icon.href = window.LIBRARY_LOGO;
+  document.head.appendChild(icon);
+  const touch = document.createElement("link");
+  touch.rel = "apple-touch-icon"; touch.href = window.LIBRARY_LOGO;
+  document.head.appendChild(touch);
 }
 const CFG = window.APP_CONFIG;
 const PRODUCTS = [

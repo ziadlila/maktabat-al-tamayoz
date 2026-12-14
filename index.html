@@ -246,8 +246,8 @@ const PRODUCTS = [
 const YEARS = ["الفرقة الأولى","الفرقة الثانية","الفرقة الثالثة","الفرقة الرابعة"];
 
 const state = {
-  step: 0,            // 0 النوع، 1 الفرقة، 2 القسم، 3 المنتج، 4 البيانات، 5 تم
-  type: null, year: null, department: null, product: null,
+  step: 1,            // طالب بس: 1 الفرقة، 2 القسم، 3 المنتج، 4 البيانات، 5 تم
+  type: "طالب", year: null, department: null, product: null,
   prices: { ...CFG.defaultPrices },
   announcement: "",
   registrationOpen: true,
@@ -273,11 +273,8 @@ const money = n => (Number(n) > 0 ? Number(n).toLocaleString("ar-EG") + " جني
 function showErr(msg){ errBox.textContent = msg; errBox.classList.add("show"); }
 function clearErr(){ errBox.classList.remove("show"); }
 
-function stepCount(){ return state.type === "عميل" ? 3 : 5; }
-function stepIndex(){
-  if (state.type === "عميل") return {0:0, 3:1, 4:2, 5:3}[state.step] ?? 0;
-  return Math.min(state.step, 4);
-}
+function stepCount(){ return 4; }
+function stepIndex(){ return {1:0, 2:1, 3:2, 4:3, 5:3}[state.step] ?? 0; }
 function drawSteps(){
   const n = stepCount(), i = stepIndex();
   $("#stepsBar").innerHTML = Array.from({length:n}, (_,k) =>
@@ -304,25 +301,10 @@ function render(){
       <p class="hint">هنرجع نفتح التسجيل قريب إن شاء الله، تابعنا.</p></div>`;
     return;
   }
-  if (state.step === 0){
-    const items = [
-      { label:"طالب", emoji:"🎒", value:"طالب" },
-      { label:"عميل", emoji:"🛍️", value:"عميل" }
-    ];
-    screenEl.innerHTML = `<h2>أهلًا بيك في مكتبة التميز 👋</h2>
-      <p class="hint">إنت طالب ولا عميل؟</p>${choices(items)}`;
-    bindChoices(items, it => {
-      state.type = it.value;
-      state.year = state.department = null;
-      state.step = it.value === "طالب" ? 1 : 3;
-      render();
-    });
-  }
-  else if (state.step === 1){
+  if (state.step === 1){
     const items = YEARS.map(y => ({ label:y, value:y }));
-    screenEl.innerHTML = `${backBtn(0)}<h2>إنت في فرقة كام؟</h2>
-      <p class="hint">اختار الفرقة الدراسية</p>${choices(items)}`;
-    bindBack(0);
+    screenEl.innerHTML = `<h2>أهلًا بيك في مكتبة التميز 👋</h2>
+      <p class="hint">إنت في فرقة كام؟ اختار الفرقة الدراسية</p>${choices(items)}`;
     bindChoices(items, it => { state.year = it.value; state.step = 2; render(); });
   }
   else if (state.step === 2){
@@ -334,14 +316,12 @@ function render(){
   }
   else if (state.step === 3){
     const items = PRODUCTS
-      // العميل: كتب ودفاتر تحضير بس، من غير مذكرات ومن غير حفلة التخرج
-      .filter(p => state.type !== "عميل" || ["books", "prep"].includes(p.id))
       .filter(p => state.productMeta[p.id]?.visible !== false)
       .map(p => ({ ...p, label: state.productMeta[p.id]?.label || p.label,
                    value:p.id, sub: money(state.prices[p.id]) }));
-    screenEl.innerHTML = `${backBtn(state.type === "طالب" ? 2 : 0)}<h2>عايز تحجز إيه؟</h2>
+    screenEl.innerHTML = `${backBtn(2)}<h2>عايز تحجز إيه؟</h2>
       <p class="hint">اختار اللي محتاجه وهيظهرلك السعر</p>${choices(items)}`;
-    bindBack(state.type === "طالب" ? 2 : 0);
+    bindBack(2);
     bindChoices(items, it => { state.product = it.value; state.step = 4; render(); });
   }
   else if (state.step === 4){ renderForm(); }
@@ -352,7 +332,7 @@ function render(){
       <p class="hint">بياناتك وسكرين التحويل وصلوا لمكتبة التميز، وهنراجع التحويل ونأكدلك الحجز.</p>
       <button class="btn ghost" id="againBtn">تسجيل جديد</button></div>`;
     $("#againBtn").onclick = () => {
-      Object.assign(state, { step:0, type:null, year:null, department:null, product:null, screenshot:null });
+      Object.assign(state, { step:1, type:"طالب", year:null, department:null, product:null, screenshot:null });
       render();
     };
   }
@@ -367,7 +347,7 @@ function productLabel(){
 function renderForm(){
   const price = state.prices[state.product];
   const summary = [
-    state.type === "طالب" ? `${esc(state.year)} — قسم ${esc(state.department)}` : "عميل",
+    `${esc(state.year)} — قسم ${esc(state.department)}`,
     `<b>${esc(productLabel())}</b> — ${money(price)}`
   ].join("<br>");
   const payOptions = CFG.transferNumbers.map((t, i) => `
@@ -668,7 +648,7 @@ function beep(){
 }
 function notifyNewOrder(o){
   const msg = `🔔 تسجيل جديد: ${o.fullName} — ${o.productLabel}` +
-    (o.type === "طالب" ? ` — ${o.year} قسم ${o.department}` : " — عميل");
+    (` — ${o.year || ""} قسم ${o.department || ""}`);
   toast(msg); beep();
   if ("Notification" in window && Notification.permission === "granted")
     new Notification("مكتبة التميز — تسجيل جديد", { body: msg.replace("🔔 ", "") });
@@ -862,7 +842,7 @@ async function showAdmin(){
     $("#ordersList").innerHTML = list.length ? list.map(o => `
       <div class="order ${o.status === "جديد" ? "new" : ""}">
         <div class="row"><b>${esc(o.fullName)}</b><span class="status">${esc(o.status)}</span></div>
-        ${o.type === "طالب" ? `${esc(o.year)} — قسم ${esc(o.department)}<br>` : "عميل<br>"}
+        ${esc(o.year || "")} — قسم ${esc(o.department || "")}<br>
         <b>${esc(o.productLabel)}</b> — ${money(o.price)}<br>
         📱 ${esc(o.phone)}<br>
         💸 حوّل على: ${esc(o.transferTo)}<br>

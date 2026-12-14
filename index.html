@@ -64,6 +64,8 @@
     box-shadow:0 18px 44px rgba(0,0,0,.45);
   }
   .steps{display:flex; gap:6px; margin-bottom:20px}
+  #screen{min-height:340px}
+  body{overflow-anchor:none}
   .steps span{flex:1; height:5px; border-radius:99px; background:rgba(255,255,255,.14)}
   .steps span.on{background:var(--gold)}
   h2{margin:0 0 6px; font-size:1.35rem; font-weight:800; line-height:1.6}
@@ -245,7 +247,7 @@ const screenEl = $("#screen"), errBox = $("#errBox");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => (Number(n) > 0 ? Number(n).toLocaleString("ar-EG") + " جنيه" : "يُحدَّد عند التأكيد");
 
-function showErr(msg){ errBox.textContent = msg; errBox.classList.add("show"); errBox.scrollIntoView({behavior:"smooth", block:"center"}); }
+function showErr(msg){ errBox.textContent = msg; errBox.classList.add("show"); }
 function clearErr(){ errBox.classList.remove("show"); }
 
 function stepCount(){ return state.type === "عميل" ? 3 : 5; }
@@ -329,7 +331,7 @@ function render(){
       render();
     };
   }
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  // من غير أي سكرول: الصفحة تفضل ثابتة مكانها والخطوة تتغير في نفس المكان
 }
 
 function productLabel(){

@@ -38,7 +38,19 @@
   header{text-align:center; padding:12px 4px 2px; text-shadow:0 2px 14px rgba(0,0,0,.75)}
   .head-row{display:flex; align-items:center; gap:10px}
   .head-text{flex:1; text-align:center}
-  .head-spacer{width:88px; flex:none}
+  .head-spacer{width:88px; flex:none; display:flex; justify-content:center}
+  .fb-top{
+    display:flex; flex-direction:column; align-items:center; gap:5px;
+    color:#fff; text-decoration:none; font-weight:800; font-size:.72rem;
+    line-height:1.5; text-align:center;
+  }
+  .fb-circle{
+    width:46px;height:46px;border-radius:50%;background:#1877f2;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 20px rgba(24,119,242,.45);
+  }
+  .fb-circle svg{width:26px;height:26px;fill:#fff}
+  .fb-top:active{transform:scale(.96)}
   .avatar{
     width:88px;height:88px;flex:none;border-radius:50%;object-fit:contain;
     border:0; box-shadow:0 10px 28px rgba(0,0,0,.45);
@@ -171,16 +183,17 @@
         <h1 id="libraryTitle">مكتبة <span class="gold">التميز</span></h1>
         <p class="slogan" id="sloganText">التميز دايمًا معاك ✨</p>
       </div>
-      <div class="head-spacer"></div>
+      <div class="head-spacer">
+        <a class="fb-top" id="fbBtn" href="https://www.facebook.com/share/1GFayN8V2r/" target="_blank" rel="noopener" aria-label="تابعني على فيسبوك">
+          <span class="fb-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg></span>
+          <span>تابعني على<br>فيسبوك</span>
+        </a>
+      </div>
     </div>
     <p class="tagline" id="taglineText">مذكرات • كتب • دفاتر تحضير • حفلة التخرج<br>كلية التربية النوعية — جامعة الزقازيق</p>
     <p class="credit" id="creditText">تصميم وإعداد البشمهندس Ziad Zizo</p>
     <div class="actions">
       <button class="install-btn hidden" id="installBtn" type="button">📲 ثبّت التطبيق على موبايلك</button>
-      <a class="fb-btn" id="fbBtn" href="https://www.facebook.com/share/1GFayN8V2r/" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg>
-        تابعنا على فيسبوك
-      </a>
     </div>
     <p class="install-hint hidden" id="installHint"></p>
   </header>
@@ -200,7 +213,7 @@
   <footer>
     مكتبة التميز © <span id="year"></span> — التميز دايمًا معاك ✨<br>
     تصميم وإعداد البشمهندس Ziad Zizo<br>
-    <a id="fbFooter" href="https://www.facebook.com/share/1GFayN8V2r/" target="_blank" rel="noopener">صفحتنا على فيسبوك</a> •
+    <a id="fbFooter" href="https://www.facebook.com/share/1GFayN8V2r/" target="_blank" rel="noopener">صفحتي على فيسبوك</a> •
     <a href="#admin" id="adminLink">دخول الإدارة</a>
   </footer>
 </div>

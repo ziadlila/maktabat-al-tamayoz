@@ -11,7 +11,7 @@ service cloud.firestore {
 
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email == 'REPLACE_WITH_ADMIN_EMAIL@example.com';
+        && request.auth.token.email == 'ziadlela8@gmail.com';
     }
 
     // الإعدادات العامة (الأسعار، الأقسام، أرقام التحويل، الإعلان):

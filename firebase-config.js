@@ -51,7 +51,14 @@ window.TELEGRAM_NOTIFY_URL = "";
 // انسخ الـ firebaseConfig وحطه مكان null اللي تحت.
 // دي قيم عامة عادي تظهر في الكود، الحماية الحقيقية من Firestore Rules.
 // ============================================================
-window.FIREBASE_CONFIG = null;
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBcrYzOrBEnXzc9JEAOpNMgErtO7bm6Dnw",
+  authDomain: "maktabat-al-tamayoz.firebaseapp.com",
+  projectId: "maktabat-al-tamayoz",
+  storageBucket: "maktabat-al-tamayoz.firebasestorage.app",
+  messagingSenderId: "534614722330",
+  appId: "1:534614722330:web:adba026b0c1fa4e2ebcea3"
+};
 /*
 window.FIREBASE_CONFIG = {
   apiKey: "AIza...",

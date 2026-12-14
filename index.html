@@ -28,17 +28,18 @@
   .bg-photo{
     position:fixed; inset:0; z-index:-2; transform:scale(1.04);
     background-position:center 16%; background-size:cover; background-repeat:no-repeat;
-    filter:blur(1px) brightness(1.06) saturate(.9); opacity:.18;
+    filter:blur(.4px) brightness(1.03); opacity:.6;
   }
   .bg-shade{
     position:fixed; inset:0; z-index:-1;
-    background:linear-gradient(180deg, rgba(246,241,231,.55) 0%, rgba(246,241,231,.88) 45%, #f6f1e7 82%);
+    background:linear-gradient(180deg, rgba(246,241,231,.28) 0%, rgba(246,241,231,.62) 48%, rgba(246,241,231,.94) 84%);
   }
   .wrap{max-width:560px; margin:0 auto; padding:16px 16px 48px}
   header{text-align:center; padding:8px 2px 2px}
-  .head-row{display:flex; align-items:center; gap:10px}
-  .head-text{flex:1; text-align:center}
-  .head-spacer{width:84px; flex:none; display:flex; justify-content:center}
+  .head-cols{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start}
+  .head-side{display:flex; flex-direction:column; align-items:center; gap:7px; text-align:center}
+  .owner-thumb{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:center 26%;
+    border:3px solid #fff; box-shadow:0 8px 22px rgba(60,45,10,.25); background:#fff}
   .fb-top{display:flex; flex-direction:column; align-items:center; gap:5px; color:var(--text);
     text-decoration:none; font-weight:800; font-size:.72rem; line-height:1.5; text-align:center}
   .fb-circle{width:44px;height:44px;border-radius:50%;background:#1877f2;display:flex;
@@ -48,11 +49,11 @@
   .avatar{width:84px;height:84px;flex:none;border-radius:50%;object-fit:contain;border:0;
     box-shadow:0 8px 22px rgba(60,45,10,.22);background:transparent}
   .welcome{margin:0; font-size:.95rem; font-weight:700; color:var(--muted)}
-  h1{margin:0; font-size:2.1rem; font-weight:900; line-height:1.3; color:var(--text)}
+  h1{margin:0; font-size:1.85rem; font-weight:900; line-height:1.3; color:var(--text)}
   h1 .gold{color:var(--gold2)}
   .slogan{margin:0; color:var(--gold2); font-weight:800; font-size:1.05rem}
   .tagline{margin:10px 0 0; color:var(--muted); font-size:.9rem; font-weight:600; line-height:1.9}
-  .credit{margin:4px 0 0; color:var(--muted); font-weight:700; font-size:.88rem}
+  .credit{margin:0; color:var(--muted); font-weight:700; font-size:.88rem}
   .actions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px}
   .install-btn{display:inline-flex; align-items:center; gap:8px; font-weight:800; cursor:pointer;
     font-family:inherit; padding:11px 20px; border-radius:99px; font-size:.95rem;
@@ -152,22 +153,23 @@
 
 <div class="wrap">
   <header>
-    <div class="head-row">
-      <img class="avatar" id="ownerAvatar" alt="لوجو مكتبة التميز">
-      <div class="head-text">
+    <div class="head-cols">
+      <div class="head-side">
+        <img class="avatar" id="ownerAvatar" alt="لوجو مكتبة التميز">
         <p class="welcome" id="welcomeText">أهلًا وسهلًا، أرحب بكم في</p>
         <h1 id="libraryTitle">مكتبة <span class="gold">التميز</span></h1>
         <p class="slogan" id="sloganText">التميز دايمًا معاك ✨</p>
       </div>
-      <div class="head-spacer">
+      <div class="head-side">
+        <img class="owner-thumb" id="ownerThumb" alt="البشمهندس Ziad Zizo">
+        <p class="credit" id="creditText">تصميم وإعداد البشمهندس Ziad Zizo</p>
         <a class="fb-top" id="fbBtn" href="https://www.facebook.com/share/1GFayN8V2r/" target="_blank" rel="noopener" aria-label="تابعني على فيسبوك">
           <span class="fb-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg></span>
-          <span>تابعني على<br>فيسبوك</span>
+          <span>تابعني على فيسبوك</span>
         </a>
       </div>
     </div>
     <p class="tagline" id="taglineText">مذكرات • كتب • دفاتر تحضير • حفلة التخرج<br>كلية التربية النوعية — جامعة الزقازيق</p>
-    <p class="credit" id="creditText">تصميم وإعداد البشمهندس Ziad Zizo</p>
     <div class="actions">
       <button class="install-btn hidden" id="installBtn" type="button">📲 ثبّت التطبيق على موبايلك</button>
     </div>
@@ -196,11 +198,15 @@
 
 <script src="assets/owner-photo.js"></script>
 <script src="assets/logo.js"></script>
+<script src="assets/books-bg.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 "use strict";
+if (window.BOOKS_BG){
+  document.getElementById("bgPhoto").style.backgroundImage = `url(${window.BOOKS_BG})`;
+}
 if (window.OWNER_PHOTO){
-  document.getElementById("bgPhoto").style.backgroundImage = `url(${window.OWNER_PHOTO})`;
+  document.getElementById("ownerThumb").src = window.OWNER_PHOTO;
 }
 if (window.LIBRARY_LOGO){
   // الصورة المصغرة وأيقونة التطبيق = لوجو مكتبة التميز

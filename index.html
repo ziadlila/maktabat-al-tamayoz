@@ -254,8 +254,8 @@ const CFG = window.APP_CONFIG;
 const PRODUCTS = [
   { id:"notes",      label:"مذكرات",       emoji:"📚" },
   { id:"books",      label:"كتب",          emoji:"📖" },
-  { id:"graduation", label:"حفلة التخرج",  emoji:"🎓" },
-  { id:"prep",       label:"دفاتر تحضير",  emoji:"📓" }
+  { id:"graduation", label:"حفلة التخرج",  emoji:"🎓", years:["الفرقة الرابعة"] },
+  { id:"prep",       label:"دفاتر تحضير",  emoji:"📓", years:["الفرقة الثالثة","الفرقة الرابعة"] }
 ];
 const YEARS = ["الفرقة الأولى","الفرقة الثانية","الفرقة الثالثة","الفرقة الرابعة"];
 
@@ -331,6 +331,7 @@ function render(){
   else if (state.step === 3){
     const items = PRODUCTS
       .filter(p => state.productMeta[p.id]?.visible !== false)
+      .filter(p => !p.years || p.years.includes(state.year))
       .map(p => ({ ...p, label: state.productMeta[p.id]?.label || p.label,
                    value:p.id, sub: money(state.prices[p.id]) }));
     screenEl.innerHTML = `${backBtn(2)}<h2>عايز تحجز إيه؟</h2>

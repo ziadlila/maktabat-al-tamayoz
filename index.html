@@ -853,6 +853,7 @@ async function showAdmin(){
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
           ${["جديد","تم تأكيد التحويل","تم التسليم"].map(s =>
             `<button class="mini" data-status="${s}" data-id="${esc(o.id)}">${s}</button>`).join("")}
+          <button class="mini" data-delete="${esc(o.id)}" style="color:#b3261e;border-color:#f0c4c0">🗑️ حذف</button>
         </div>
       </div>`).join("")
       : `<p class="hint" style="margin-top:14px">لسه مفيش تسجيلات.</p>`;
@@ -865,6 +866,18 @@ async function showAdmin(){
         localStorage.setItem("tamayoz_orders", JSON.stringify(all));
         orders = all; draw();
       }
+    });
+    adminEl.querySelectorAll("[data-delete]").forEach(b => b.onclick = async () => {
+      if (!confirm("متأكد إنك عايز تحذف التسجيل ده نهائيًا؟")) return;
+      const id = b.dataset.delete;
+      if (f) await f.fs.deleteDoc(f.fs.doc(f.db, "orders", id));
+      else {
+        const all = JSON.parse(localStorage.getItem("tamayoz_orders") || "[]")
+          .filter(x => x.id !== id);
+        localStorage.setItem("tamayoz_orders", JSON.stringify(all));
+        orders = all; draw();
+      }
+      toast("اتحذف التسجيل ✓");
     });
   };
   $("#orderSearch").addEventListener("input", draw);

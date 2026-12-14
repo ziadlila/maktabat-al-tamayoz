@@ -1,0 +1,39 @@
+rules_version = '2';
+
+// ============================================================
+// قواعد حماية Firestore — مكتبة التميز
+// قبل النشر: استبدل إيميل الأدمن اللي تحت بإيميلك الحقيقي
+// (نفس الإيميل اللي هتعمله في Firebase Authentication)
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'REPLACE_WITH_ADMIN_EMAIL@example.com';
+    }
+
+    // الإعدادات العامة (الأسعار، الأقسام، أرقام التحويل، الإعلان):
+    // الكل يقرأها وبتتزامن لحظيًا، والأدمن بس يغيّرها
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // التسجيلات: أي زائر يقدر يسجّل، والأدمن بس يشوف ويعدّل
+    match /orders/{orderId} {
+      allow create: if
+        request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 8
+        && request.resource.data.phone is string
+        && request.resource.data.operationNumber is string
+        && request.resource.data.product in ['notes', 'books', 'graduation', 'prep']
+        && request.resource.data.status == 'جديد'
+        // سكرين التحويل مضغوطة ومحفوظة كنص داخل المستند
+        && request.resource.data.screenshot is string
+        && request.resource.data.screenshot.size() < 800000;
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>مكتبة التميز — زياد عبداللطيف</title>
+<meta name="description" content="مكتبة التميز — مذكرات وكتب ودفاتر تحضير وحفلة تخرج لطلاب كلية التربية النوعية">
+<meta name="theme-color" content="#0e1420">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e1420; --card:rgba(20,28,44,.88); --card2:#182238;
+    --gold:#e8b64c; --gold2:#f5d07a; --text:#f4f1e8; --muted:#a9b2c3;
+    --line:rgba(232,182,76,.25); --ok:#3ecf8e; --bad:#ff6b6b; --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Cairo',system-ui,sans-serif; color:var(--text); background:var(--bg);
+    min-height:100dvh;
+  }
+  .bg-photo{
+    position:fixed; inset:0; z-index:-2;
+    background-position:center 20%; background-size:cover; background-repeat:no-repeat;
+  }
+  .bg-shade{
+    position:fixed; inset:0; z-index:-1;
+    background:linear-gradient(180deg, rgba(10,14,24,.18) 0%, rgba(10,14,24,.45) 38%, rgba(10,14,24,.88) 72%, rgba(10,14,24,.97) 100%);
+  }
+  .wrap{max-width:560px; margin:0 auto; padding:18px 16px 48px}
+  header{text-align:center; padding:22px 8px 6px; text-shadow:0 2px 14px rgba(0,0,0,.75)}
+  .credit{
+    display:inline-block; background:rgba(10,14,24,.62); border:1.5px solid var(--gold);
+    color:var(--gold2); font-weight:900; font-size:1rem; border-radius:99px;
+    padding:7px 20px; backdrop-filter:blur(6px);
+  }
+  .avatar{
+    width:132px;height:132px;border-radius:50%;object-fit:cover;object-position:center 28%;
+    border:4px solid var(--gold); box-shadow:0 14px 40px rgba(0,0,0,.6); margin-top:18px;
+  }
+  .welcome{margin:14px 0 0; font-size:1.12rem; font-weight:800; color:#fff}
+  h1{margin:2px 0 2px; font-size:2.7rem; font-weight:900; letter-spacing:.5px; line-height:1.25}
+  h1 .gold{color:var(--gold)}
+  .slogan{margin:0; color:var(--gold2); font-weight:900; font-size:1.3rem}
+  .owner{margin:8px 0 0; color:#fff; font-weight:800; font-size:1.05rem}
+  .tagline{margin:4px 0 0; color:#d7dde8; font-size:.92rem; font-weight:600}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px 18px; margin-top:18px; backdrop-filter:blur(10px);
+    box-shadow:0 18px 44px rgba(0,0,0,.45);
+  }
+  .steps{display:flex; gap:6px; margin-bottom:16px}
+  .steps span{flex:1; height:5px; border-radius:99px; background:rgba(255,255,255,.14)}
+  .steps span.on{background:var(--gold)}
+  h2{margin:0 0 4px; font-size:1.28rem; font-weight:800}
+  .hint{margin:0 0 16px; color:var(--muted); font-size:.9rem}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .grid.one{grid-template-columns:1fr}
+  .choice{
+    appearance:none; border:1.5px solid rgba(255,255,255,.16); background:var(--card2);
+    color:var(--text); border-radius:14px; padding:18px 12px; cursor:pointer;
+    font-family:inherit; font-size:1.05rem; font-weight:700; text-align:center;
+    transition:transform .08s, border-color .15s, background .15s; width:100%;
+  }
+  .choice:active{transform:scale(.97)}
+  .choice:hover{border-color:var(--gold)}
+  .choice.sel{border-color:var(--gold); background:rgba(232,182,76,.14)}
+  .choice .sub{display:block; margin-top:4px; font-size:.85rem; font-weight:600; color:var(--gold2)}
+  .choice .emoji{font-size:1.7rem; display:block; margin-bottom:6px}
+  label.f{display:block; margin:14px 0 6px; font-weight:700; font-size:.95rem}
+  input[type=text],input[type=tel],input[type=email],input[type=password],input[type=number],select{
+    width:100%; padding:13px 14px; border-radius:12px; border:1.5px solid rgba(255,255,255,.18);
+    background:rgba(0,0,0,.32); color:var(--text); font-family:inherit; font-size:1rem;
+  }
+  input:focus,select:focus{outline:none; border-color:var(--gold)}
+  .upload{
+    display:block; border:1.8px dashed rgba(232,182,76,.55); border-radius:14px;
+    padding:20px 14px; text-align:center; cursor:pointer; color:var(--gold2); font-weight:700;
+    background:rgba(232,182,76,.06);
+  }
+  .upload img{max-width:100%; max-height:260px; border-radius:10px; display:block; margin:0 auto}
+  .summary{
+    background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.12); border-radius:14px;
+    padding:14px 16px; margin:16px 0; font-size:.96rem; line-height:2;
+  }
+  .summary b{color:var(--gold2)}
+  .btn{
+    appearance:none; border:0; width:100%; padding:16px; border-radius:14px; cursor:pointer;
+    font-family:inherit; font-size:1.08rem; font-weight:900;
+    background:linear-gradient(135deg,var(--gold),#c98f2b); color:#221a05;
+    box-shadow:0 10px 26px rgba(232,182,76,.28);
+  }
+  .btn:disabled{opacity:.55; cursor:wait}
+  .btn.ghost{background:transparent; color:var(--muted); box-shadow:none; font-weight:700; padding:10px}
+  .back{background:none;border:0;color:var(--muted);font-family:inherit;font-weight:700;cursor:pointer;padding:0 0 10px;font-size:.95rem}
+  .err{display:none; background:rgba(255,107,107,.13); border:1px solid rgba(255,107,107,.5);
+       color:#ffb3b3; border-radius:12px; padding:11px 14px; margin-top:14px; font-weight:600; font-size:.92rem}
+  .err.show{display:block}
+  .done{text-align:center; padding:14px 4px}
+  .done .big{font-size:3.4rem}
+  .paybox{
+    background:rgba(232,182,76,.09); border:1px solid var(--line); border-radius:14px;
+    padding:14px 16px; margin-top:8px; line-height:1.9; font-size:.97rem;
+  }
+  .paybox .num{font-size:1.22rem; font-weight:900; letter-spacing:1px; direction:ltr; display:inline-block}
+  .copy{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:var(--text);
+        border-radius:8px;padding:2px 12px;font-family:inherit;font-weight:700;cursor:pointer;margin-inline-start:8px}
+  footer{text-align:center; color:var(--muted); font-size:.85rem; margin-top:26px; line-height:2}
+  footer a{color:var(--gold2); text-decoration:none; font-weight:700}
+  .hidden{display:none !important}
+  /* لوحة الإدارة */
+  .admin-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .badge{background:rgba(62,207,142,.15);color:var(--ok);border:1px solid rgba(62,207,142,.45);
+         padding:2px 12px;border-radius:99px;font-size:.8rem;font-weight:800}
+  .badge.demo{background:rgba(232,182,76,.13);color:var(--gold2);border-color:var(--line)}
+  .order{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:14px 16px;margin-top:12px;line-height:1.95;font-size:.94rem}
+  .order.new{border-color:var(--gold)}
+  .order img{max-width:100%;border-radius:10px;margin-top:8px;cursor:zoom-in}
+  .order .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .status{font-weight:900;color:var(--gold2)}
+  .mini{padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);
+        color:var(--text);font-family:inherit;font-weight:700;cursor:pointer;font-size:.88rem}
+  .price-row{display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center;margin-top:10px}
+  .announce{display:none;margin-top:16px;background:rgba(232,182,76,.16);border:1px solid var(--gold);
+            color:var(--gold2);border-radius:14px;padding:13px 16px;font-weight:800;text-align:center;line-height:1.8}
+  .announce.show{display:block}
+  textarea{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.18);
+           background:rgba(0,0,0,.32);color:var(--text);font-family:inherit;font-size:1rem;resize:vertical}
+  textarea:focus{outline:none;border-color:var(--gold)}
+  .toast{position:fixed;bottom:20px;inset-inline:16px;max-width:520px;margin:auto;z-index:50;
+         background:#14281c;border:1px solid var(--ok);color:#d9ffe9;border-radius:14px;
+         padding:14px 18px;font-weight:800;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<div class="bg-photo" id="bgPhoto"></div>
+<div class="bg-shade"></div>
+
+<div class="wrap">
+  <header>
+    <div class="credit">تصميم وإعداد الباشمهندس زياد عبده</div>
+    <br>
+    <img class="avatar" id="ownerAvatar" alt="الباشمهندس زياد عبده">
+    <p class="welcome">أهلًا وسهلًا، أرحب بكم في</p>
+    <h1>مكتبة <span class="gold">التميز</span></h1>
+    <p class="slogan">التميز دايمًا معاك ✨</p>
+    <p class="owner">الباشمهندس زياد عبداللطيف</p>
+    <p class="tagline">مذكرات • كتب • دفاتر تحضير • حفلة التخرج — كلية التربية النوعية، جامعة الزقازيق</p>
+  </header>
+
+  <div class="announce" id="announceBar"></div>
+
+  <!-- ============ واجهة التسجيل ============ -->
+  <main id="app" class="card">
+    <div class="steps" id="stepsBar"></div>
+    <div id="screen"></div>
+    <div class="err" id="errBox"></div>
+  </main>
+
+  <!-- ============ لوحة الإدارة ============ -->
+  <section id="admin" class="card hidden"></section>
+
+  <footer>
+    مكتبة التميز © <span id="year"></span> — التميز دايمًا معاك ✨<br>
+    تصميم وإعداد الباشمهندس زياد عبده<br>
+    <a href="#admin" id="adminLink">دخول الإدارة</a>
+  </footer>
+</div>
+
+<script src="assets/owner-photo.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+"use strict";
+if (window.OWNER_PHOTO){
+  document.getElementById("bgPhoto").style.backgroundImage = `url(${window.OWNER_PHOTO})`;
+  document.getElementById("ownerAvatar").src = window.OWNER_PHOTO;
+}
+const CFG = window.APP_CONFIG;
+const PRODUCTS = [
+  { id:"notes",      label:"مذكرات",       emoji:"📚" },
+  { id:"books",      label:"كتب",          emoji:"📖" },
+  { id:"graduation", label:"حفلة التخرج",  emoji:"🎓" },
+  { id:"prep",       label:"دفاتر تحضير",  emoji:"📓" }
+];
+const YEARS = ["الفرقة الأولى","الفرقة الثانية","الفرقة الثالثة","الفرقة الرابعة"];
+
+const state = {
+  step: 0,            // 0 النوع، 1 الفرقة، 2 القسم، 3 المنتج، 4 البيانات، 5 تم
+  type: null, year: null, department: null, product: null,
+  prices: { ...CFG.defaultPrices },
+  announcement: "",
+  registrationOpen: true,
+  screenshot: null    // dataURL مضغوطة
+};
+
+const $ = s => document.querySelector(s);
+const screenEl = $("#screen"), errBox = $("#errBox");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => (Number(n) > 0 ? Number(n).toLocaleString("ar-EG") + " جنيه" : "يُحدَّد عند التأكيد");
+
+function showErr(msg){ errBox.textContent = msg; errBox.classList.add("show"); errBox.scrollIntoView({behavior:"smooth", block:"center"}); }
+function clearErr(){ errBox.classList.remove("show"); }
+
+function stepCount(){ return state.type === "عميل" ? 3 : 5; }
+function stepIndex(){
+  if (state.type === "عميل") return {0:0, 3:1, 4:2, 5:3}[state.step] ?? 0;
+  return Math.min(state.step, 4);
+}
+function drawSteps(){
+  const n = stepCount(), i = stepIndex();
+  $("#stepsBar").innerHTML = Array.from({length:n}, (_,k) =>
+    `<span class="${k <= i ? "on" : ""}"></span>`).join("");
+}
+
+function choices(items, onclick, cols){
+  return `<div class="grid ${cols === 1 ? "one" : ""}">` + items.map((it, i) =>
+    `<button class="choice" data-i="${i}">${it.emoji ? `<span class="emoji">${it.emoji}</span>` : ""}${esc(it.label)}${it.sub ? `<span class="sub">${esc(it.sub)}</span>` : ""}</button>`
+  ).join("") + `</div>`;
+}
+function bindChoices(items, onclick){
+  screenEl.querySelectorAll(".choice").forEach(btn =>
+    btn.addEventListener("click", () => { clearErr(); onclick(items[Number(btn.dataset.i)]); }));
+}
+const backBtn = to => `<button class="back" id="backBtn">→ رجوع</button>`;
+function bindBack(to){ const b = $("#backBtn"); if (b) b.onclick = () => { clearErr(); state.step = to; render(); }; }
+
+function render(){
+  drawSteps();
+  if (!state.registrationOpen && state.step !== 5){
+    screenEl.innerHTML = `<div class="done"><div class="big">⏸️</div>
+      <h2>التسجيل متوقف مؤقتًا</h2>
+      <p class="hint">هنرجع نفتح التسجيل قريب إن شاء الله، تابعنا.</p></div>`;
+    return;
+  }
+  if (state.step === 0){
+    const items = [
+      { label:"طالب", emoji:"🎒", value:"طالب" },
+      { label:"عميل", emoji:"🛍️", value:"عميل" }
+    ];
+    screenEl.innerHTML = `<h2>أهلًا بيك في مكتبة التميز 👋</h2>
+      <p class="hint">إنت طالب ولا عميل؟</p>${choices(items)}`;
+    bindChoices(items, it => {
+      state.type = it.value;
+      state.year = state.department = null;
+      state.step = it.value === "طالب" ? 1 : 3;
+      render();
+    });
+  }
+  else if (state.step === 1){
+    const items = YEARS.map(y => ({ label:y, value:y }));
+    screenEl.innerHTML = `${backBtn(0)}<h2>إنت في فرقة كام؟</h2>
+      <p class="hint">اختار الفرقة الدراسية</p>${choices(items)}`;
+    bindBack(0);
+    bindChoices(items, it => { state.year = it.value; state.step = 2; render(); });
+  }
+  else if (state.step === 2){
+    const items = CFG.departments.map(d => ({ label:d, value:d }));
+    screenEl.innerHTML = `${backBtn(1)}<h2>قسمك إيه؟</h2>
+      <p class="hint">أقسام كلية التربية النوعية</p>${choices(items)}`;
+    bindBack(1);
+    bindChoices(items, it => { state.department = it.value; state.step = 3; render(); });
+  }
+  else if (state.step === 3){
+    const items = PRODUCTS.map(p => ({ ...p, value:p.id, sub: money(state.prices[p.id]) }));
+    screenEl.innerHTML = `${backBtn(state.type === "طالب" ? 2 : 0)}<h2>عايز تحجز إيه؟</h2>
+      <p class="hint">اختار اللي محتاجه وهيظهرلك السعر</p>${choices(items)}`;
+    bindBack(state.type === "طالب" ? 2 : 0);
+    bindChoices(items, it => { state.product = it.value; state.step = 4; render(); });
+  }
+  else if (state.step === 4){ renderForm(); }
+  else if (state.step === 5){
+    screenEl.innerHTML = `<div class="done">
+      <div class="big">✅</div>
+      <h2>تم استلام تسجيلك يا ${esc(state.fullName.split(" ")[0])}!</h2>
+      <p class="hint">بياناتك وسكرين التحويل وصلوا لمكتبة التميز، وهنراجع التحويل ونأكدلك الحجز.</p>
+      <button class="btn ghost" id="againBtn">تسجيل جديد</button></div>`;
+    $("#againBtn").onclick = () => {
+      Object.assign(state, { step:0, type:null, year:null, department:null, product:null, screenshot:null });
+      render();
+    };
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function productLabel(){ return PRODUCTS.find(p => p.id === state.product)?.label || ""; }
+
+function renderForm(){
+  const price = state.prices[state.product];
+  const summary = [
+    state.type === "طالب" ? `${esc(state.year)} — قسم ${esc(state.department)}` : "عميل",
+    `<b>${esc(productLabel())}</b> — ${money(price)}`
+  ].join("<br>");
+  const payOptions = CFG.transferNumbers.map((t, i) => `
+    <div style="margin-top:${i ? 12 : 0}px">
+      <b>${esc(t.label)}</b>${t.note ? ` <span style="color:var(--muted)">(${esc(t.note)})</span>` : ""}<br>
+      <span class="num">${esc(t.number)}</span>
+      <button type="button" class="copy" data-copy="${esc(t.number)}">نسخ</button>
+    </div>`).join("");
+
+  screenEl.innerHTML = `
+    ${backBtn(3)}
+    <h2>آخر خطوة: بياناتك والتحويل</h2>
+    <p class="hint">حوّل المبلغ على أي رقم كاش من دول (مش إنستاباي)، وبعدين املا البيانات وارفع سكرين التحويل</p>
+    <div class="summary">${summary}</div>
+    <div class="paybox">${payOptions}</div>
+
+    <label class="f" for="fullName">الاسم رباعي *</label>
+    <input type="text" id="fullName" placeholder="مثال: أحمد محمد علي حسن" autocomplete="name">
+
+    <label class="f" for="phone">رقم موبايلك للتواصل *</label>
+    <input type="tel" id="phone" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel">
+
+    <label class="f" for="transferTo">حوّلت على أنهي رقم؟ *</label>
+    <select id="transferTo">
+      <option value="">— اختار الرقم اللي حوّلت عليه —</option>
+      ${CFG.transferNumbers.map(t => `<option value="${esc(t.label)} ${esc(t.number)}">${esc(t.label)} — ${esc(t.number)}</option>`).join("")}
+    </select>
+
+    <label class="f" for="opNum">رقم العملية *</label>
+    <input type="text" id="opNum" placeholder="رقم عملية التحويل اللي ظهرلك" inputmode="numeric">
+
+    <label class="f">سكرين شوت التحويل *</label>
+    <label class="upload" id="uploadBox">
+      <span id="uploadText">📸 اضغط هنا وارفع صورة إثبات التحويل</span>
+      <input type="file" id="shot" accept="image/*" class="hidden">
+    </label>
+
+    <div style="height:18px"></div>
+    <button class="btn" id="submitBtn">تأكيد التسجيل ✅</button>`;
+  bindBack(3);
+
+  screenEl.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "اتنسخ ✓"; }
+    catch { b.textContent = b.dataset.copy; }
+    setTimeout(() => b.textContent = "نسخ", 1800);
+  });
+
+  $("#shot").addEventListener("change", async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      state.screenshot = await compressImage(file);
+      $("#uploadBox").innerHTML =
+        `<img src="${state.screenshot}" alt="سكرين التحويل">
+         <div style="margin-top:8px">اضغط لتغيير الصورة</div>
+         <input type="file" id="shot" accept="image/*" class="hidden">`;
+      // إعادة ربط حدث الاختيار بعد استبدال العنصر
+      $("#shot").addEventListener("change", ev => {
+        const f = ev.target.files[0];
+        if (f) compressImage(f).then(d => { state.screenshot = d; renderFormKeep(); });
+      });
+      clearErr();
+    } catch { showErr("معرفناش نقرا الصورة دي، جرّب صورة تانية."); }
+  });
+
+  $("#submitBtn").onclick = submitOrder;
+}
+// إعادة رسم الفورم مع الحفاظ على الصورة المرفوعة (عند تغييرها)
+function renderFormKeep(){
+  const keep = {};
+  ["fullName","phone","transferTo","opNum"].forEach(id => keep[id] = document.getElementById(id)?.value || "");
+  renderForm();
+  Object.entries(keep).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+  if (state.screenshot)
+    $("#uploadBox").innerHTML = `<img src="${state.screenshot}" alt="سكرين التحويل"><div style="margin-top:8px">اضغط لتغيير الصورة</div><input type="file" id="shot" accept="image/*" class="hidden">`;
+}
+
+// ضغط السكرين شوت عشان تتخزن في Firestore (حد المستند 1MB)
+function compressImage(file){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+      const maxW = 1000;
+      if (width > maxW){ height = Math.round(height * maxW / width); width = maxW; }
+      const canvas = document.createElement("canvas");
+      canvas.width = width; canvas.height = height;
+      canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+      let q = 0.78, out = canvas.toDataURL("image/jpeg", q);
+      while (out.length > 700000 && q > 0.3){ q -= 0.12; out = canvas.toDataURL("image/jpeg", q); }
+      URL.revokeObjectURL(img.src);
+      resolve(out);
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function submitOrder(){
+  clearErr();
+  const fullName = $("#fullName").value.trim().replace(/\s+/g, " ");
+  const phone = $("#phone").value.trim();
+  const transferTo = $("#transferTo").value;
+  const operationNumber = $("#opNum").value.trim();
+
+  if (fullName.split(" ").length < 4) return showErr("من فضلك اكتب اسمك رباعي (٤ أسماء).");
+  if (!/^01[0-9]{9}$/.test(phone.replace(/[\s-]/g, ""))) return showErr("اكتب رقم موبايل مصري صحيح من ١١ رقم بيبدأ بـ 01.");
+  if (!transferTo) return showErr("اختار الرقم اللي حوّلت عليه.");
+  if (operationNumber.length < 4) return showErr("اكتب رقم عملية التحويل.");
+  if (!state.screenshot) return showErr("لازم ترفق سكرين شوت التحويل.");
+
+  const btn = $("#submitBtn");
+  btn.disabled = true; btn.textContent = "جاري الإرسال…";
+  const order = {
+    type: state.type, year: state.year, department: state.department,
+    product: state.product, productLabel: productLabel(),
+    price: Number(state.prices[state.product]) || 0,
+    fullName, phone, transferTo, operationNumber,
+    screenshot: state.screenshot, status: "جديد"
+  };
+  try {
+    await saveOrder(order);
+    notifyTelegram(order); // تنبيه تيليجرام فوري — لو فشل، التسجيل نفسه محفوظ
+    state.fullName = fullName;
+    state.step = 5; render();
+  } catch (e) {
+    console.error(e);
+    btn.disabled = false; btn.textContent = "تأكيد التسجيل ✅";
+    showErr("حصلت مشكلة في الإرسال، اتأكد من النت وجرّب تاني.");
+  }
+}
+
+/* ================= Firebase (أو وضع تجريبي محلي) ================= */
+const FB = window.FIREBASE_CONFIG;
+let fb = null; // { db, auth, fs, au } بعد التحميل
+
+async function initFirebase(){
+  if (!FB) return null;
+  if (fb) return fb;
+  const [appMod, fs, au] = await Promise.all([
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js")
+  ]);
+  const app = appMod.initializeApp(FB);
+  fb = { db: fs.getFirestore(app), auth: au.getAuth(app), fs, au };
+  return fb;
+}
+
+/* ---- المزامنة اللحظية للإعدادات العامة ----
+   الأسعار والأقسام وأرقام التحويل والإعلان وفتح/قفل التسجيل
+   كلها في مستند واحد settings/public، وأي تعديل من لوحة الإدارة
+   يوصل لكل المستخدمين فورًا من غير Refresh (Firestore onSnapshot). */
+function currentSettings(){
+  return {
+    prices: state.prices,
+    departments: CFG.departments,
+    transferNumbers: CFG.transferNumbers,
+    announcement: state.announcement,
+    registrationOpen: state.registrationOpen
+  };
+}
+function applySettings(data, { rerender = true } = {}){
+  if (!data) return;
+  if (data.prices) state.prices = { ...state.prices, ...data.prices };
+  if (Array.isArray(data.departments) && data.departments.length) CFG.departments = data.departments;
+  if (Array.isArray(data.transferNumbers) && data.transferNumbers.length) CFG.transferNumbers = data.transferNumbers;
+  if (typeof data.announcement === "string") state.announcement = data.announcement;
+  if (typeof data.registrationOpen === "boolean") state.registrationOpen = data.registrationOpen;
+
+  const bar = $("#announceBar");
+  bar.textContent = state.announcement;
+  bar.classList.toggle("show", !!state.announcement.trim());
+
+  if (!rerender || !$("#admin").classList.contains("hidden")) return;
+  // تحديث الشاشة الحالية فورًا مع الحفاظ على اللي الطالب كتبه في الفورم
+  if (state.step === 4 && document.getElementById("fullName")) renderFormKeep();
+  else render();
+}
+
+let settingsReady;
+async function listenSettings(){
+  settingsReady = new Promise(resolve => {
+    (async () => {
+      try {
+        const f = await initFirebase();
+        if (f){
+          let first = true;
+          f.fs.onSnapshot(f.fs.doc(f.db, "settings", "public"), snap => {
+            if (snap.exists()) applySettings(snap.data(), { rerender: !first });
+            if (first){ first = false; resolve(); }
+          }, err => { console.warn("تعذّرت مزامنة الإعدادات", err); resolve(); });
+        } else {
+          // وضع تجريبي: مزامنة لحظية بين تبويبات نفس الجهاز
+          applySettings(JSON.parse(localStorage.getItem("tamayoz_settings") || "null"),
+                        { rerender: false });
+          window.addEventListener("storage", e => {
+            if (e.key === "tamayoz_settings" && e.newValue)
+              applySettings(JSON.parse(e.newValue));
+          });
+          resolve();
+        }
+      } catch (e) { console.warn(e); resolve(); }
+    })();
+  });
+  return settingsReady;
+}
+
+async function saveSettings(settings){
+  const f = await initFirebase();
+  if (f) await f.fs.setDoc(f.fs.doc(f.db, "settings", "public"), settings, { merge: true });
+  else localStorage.setItem("tamayoz_settings", JSON.stringify(settings));
+  applySettings(settings, { rerender: false });
+}
+
+async function saveOrder(order){
+  const f = await initFirebase();
+  if (f){
+    await f.fs.addDoc(f.fs.collection(f.db, "orders"),
+      { ...order, createdAt: f.fs.serverTimestamp() });
+  } else {
+    // وضع تجريبي: الحفظ على نفس الجهاز لحد ما Firebase يتربط
+    const all = JSON.parse(localStorage.getItem("tamayoz_orders") || "[]");
+    all.unshift({ ...order, id: "local-" + Date.now(), createdAt: Date.now() });
+    localStorage.setItem("tamayoz_orders", JSON.stringify(all));
+  }
+}
+
+/* ---- تنبيه تيليجرام عبر Cloudflare Worker (التوكن سرّي هناك) ---- */
+async function notifyTelegram(order){
+  const url = (window.TELEGRAM_NOTIFY_URL || "").trim();
+  if (!url) return;
+  for (let attempt = 0; attempt < 2; attempt++){
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(order),
+        keepalive: true
+      });
+      if (res.ok) return;
+    } catch (e) { console.warn("تنبيه تيليجرام فشل", e); }
+  }
+}
+
+/* ================= لوحة الإدارة ================= */
+const adminEl = $("#admin");
+let unsubOrders = null, firstSnapshot = true;
+
+function toast(msg){
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 6000);
+}
+function beep(){
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 1174].forEach((freq, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = freq; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(.18, ctx.currentTime + i * .22);
+      g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + i * .22 + .2);
+      o.start(ctx.currentTime + i * .22); o.stop(ctx.currentTime + i * .22 + .22);
+    });
+  } catch {}
+}
+function notifyNewOrder(o){
+  const msg = `🔔 تسجيل جديد: ${o.fullName} — ${o.productLabel}` +
+    (o.type === "طالب" ? ` — ${o.year} قسم ${o.department}` : " — عميل");
+  toast(msg); beep();
+  if ("Notification" in window && Notification.permission === "granted")
+    new Notification("مكتبة التميز — تسجيل جديد", { body: msg.replace("🔔 ", "") });
+}
+
+async function showAdmin(){
+  $("#app").classList.add("hidden");
+  adminEl.classList.remove("hidden");
+  const f = await initFirebase().catch(() => null);
+
+  if (f && !f.auth.currentUser){
+    adminEl.innerHTML = `
+      <h2>🔐 دخول الإدارة</h2>
+      <p class="hint">سجّل دخولك بحساب الأدمن اللي عملته في Firebase Authentication</p>
+      <label class="f" for="admEmail">الإيميل</label>
+      <input type="email" id="admEmail" autocomplete="username">
+      <label class="f" for="admPass">كلمة السر</label>
+      <input type="password" id="admPass" autocomplete="current-password">
+      <div style="height:16px"></div>
+      <button class="btn" id="admLogin">دخول</button>
+      <button class="btn ghost" id="admBack">رجوع للموقع</button>`;
+    $("#admBack").onclick = hideAdmin;
+    $("#admLogin").onclick = async () => {
+      try {
+        await f.au.signInWithEmailAndPassword(f.auth, $("#admEmail").value.trim(), $("#admPass").value);
+        showAdmin();
+      } catch { toast("بيانات الدخول غلط، جرّب تاني"); }
+    };
+    return;
+  }
+
+  adminEl.innerHTML = `
+    <div class="admin-head">
+      <h2 style="margin:0">📋 لوحة إدارة مكتبة التميز</h2>
+      <span class="badge ${f ? "" : "demo"}">${f ? "متصل بـ Firebase" : "وضع تجريبي — بيانات على الجهاز ده بس"}</span>
+    </div>
+    <p class="hint">أي تسجيل جديد هيوصلك هنا فورًا بصوت وتنبيه طول ما اللوحة مفتوحة.</p>
+    <button class="mini" id="notifBtn">🔔 تفعيل إشعارات المتصفح</button>
+    ${f ? `<button class="mini" id="logoutBtn">تسجيل خروج</button>` : ""}
+    <button class="mini" id="admBack">رجوع للموقع</button>
+
+    <h2 style="margin-top:26px">⚙️ الإعدادات العامة — مزامنة لحظية</h2>
+    <p class="hint">أي تغيير هنا بيظهر عند كل المستخدمين فورًا، من غير ما يعملوا Refresh</p>
+
+    <label class="f" for="announceInput">📣 إعلان يظهر أعلى الموقع (سيبه فاضي لو مفيش)</label>
+    <input type="text" id="announceInput" placeholder="مثال: آخر ميعاد لحجز دفاتر التحضير يوم الخميس">
+
+    <label class="f" style="display:flex;align-items:center;gap:10px;cursor:pointer">
+      <input type="checkbox" id="regOpen" style="width:22px;height:22px;accent-color:var(--gold)">
+      التسجيل مفتوح
+    </label>
+
+    <h2 style="margin-top:22px;font-size:1.1rem">💰 الأسعار (بالجنيه)</h2>
+    <div id="priceEditor"></div>
+
+    <h2 style="margin-top:22px;font-size:1.1rem">💸 أرقام التحويل (كاش)</h2>
+    <div id="payEditor"></div>
+
+    <label class="f" for="deptEditor">🎓 الأقسام (كل قسم في سطر)</label>
+    <textarea id="deptEditor" rows="7"></textarea>
+
+    <div style="height:14px"></div>
+    <button class="btn" id="savePrices">حفظ ونشر فورًا ⚡</button>
+
+    <h2 style="margin-top:28px">🧾 التسجيلات</h2>
+    <input type="text" id="orderSearch" placeholder="🔎 ابحث بالاسم أو رقم العملية أو القسم…">
+    <div id="ordersList"><p class="hint" style="margin-top:14px">جاري التحميل…</p></div>`;
+
+  $("#admBack").onclick = hideAdmin;
+  $("#notifBtn").onclick = () => {
+    if ("Notification" in window) Notification.requestPermission()
+      .then(p => toast(p === "granted" ? "الإشعارات اتفعّلت ✓" : "الإشعارات مش مفعّلة من المتصفح"));
+  };
+  const lo = $("#logoutBtn");
+  if (lo) lo.onclick = async () => { await f.au.signOut(f.auth); hideAdmin(); };
+
+  // محرر الإعدادات العامة
+  $("#announceInput").value = state.announcement || "";
+  $("#regOpen").checked = state.registrationOpen;
+  $("#priceEditor").innerHTML = PRODUCTS.map(p => `
+    <div class="price-row">
+      <label for="price-${p.id}">${p.emoji} ${p.label}</label>
+      <input type="number" id="price-${p.id}" min="0" value="${Number(state.prices[p.id]) || 0}">
+    </div>`).join("");
+  $("#payEditor").innerHTML = CFG.transferNumbers.map((t, i) => `
+    <div class="price-row" style="grid-template-columns:1fr 1fr">
+      <input type="text" id="payLabel-${i}" value="${esc(t.label)}" placeholder="اسم المحفظة">
+      <input type="tel" id="payNumber-${i}" value="${esc(t.number)}" placeholder="الرقم">
+    </div>
+    <input type="text" id="payNote-${i}" value="${esc(t.note || "")}" placeholder="ملحوظة (اختياري)" style="margin-top:8px">`).join("");
+  $("#deptEditor").value = CFG.departments.join("\n");
+
+  $("#savePrices").onclick = async () => {
+    const prices = {};
+    PRODUCTS.forEach(p => prices[p.id] = Math.max(0, Number($(`#price-${p.id}`).value) || 0));
+    const settings = {
+      prices,
+      announcement: $("#announceInput").value.trim(),
+      registrationOpen: $("#regOpen").checked,
+      transferNumbers: CFG.transferNumbers.map((_, i) => ({
+        label: $(`#payLabel-${i}`).value.trim(),
+        number: $(`#payNumber-${i}`).value.trim(),
+        note: $(`#payNote-${i}`).value.trim()
+      })).filter(t => t.label && t.number),
+      departments: $("#deptEditor").value.split("\n").map(s => s.trim()).filter(Boolean)
+    };
+    try {
+      await saveSettings(settings);
+      toast("اتنشر فورًا عند كل المستخدمين ⚡");
+    } catch (e) { console.error(e); toast("معرفناش نحفظ الإعدادات"); }
+  };
+
+  // التسجيلات + تنبيه فوري
+  let orders = [];
+  const draw = () => {
+    const q = ($("#orderSearch").value || "").trim();
+    const list = orders.filter(o => !q ||
+      [o.fullName, o.operationNumber, o.department, o.productLabel, o.phone]
+        .join(" ").includes(q));
+    $("#ordersList").innerHTML = list.length ? list.map(o => `
+      <div class="order ${o.status === "جديد" ? "new" : ""}">
+        <div class="row"><b>${esc(o.fullName)}</b><span class="status">${esc(o.status)}</span></div>
+        ${o.type === "طالب" ? `${esc(o.year)} — قسم ${esc(o.department)}<br>` : "عميل<br>"}
+        <b>${esc(o.productLabel)}</b> — ${money(o.price)}<br>
+        📱 ${esc(o.phone)}<br>
+        💸 حوّل على: ${esc(o.transferTo)}<br>
+        🧾 رقم العملية: <b>${esc(o.operationNumber)}</b><br>
+        🕐 ${o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString("ar-EG") :
+              o.createdAt ? new Date(o.createdAt).toLocaleString("ar-EG") : ""}
+        ${o.screenshot ? `<img src="${o.screenshot}" alt="سكرين التحويل" onclick="window.open(this.src)">` : ""}
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          ${["جديد","تم تأكيد التحويل","تم التسليم"].map(s =>
+            `<button class="mini" data-status="${s}" data-id="${esc(o.id)}">${s}</button>`).join("")}
+        </div>
+      </div>`).join("")
+      : `<p class="hint" style="margin-top:14px">لسه مفيش تسجيلات.</p>`;
+    adminEl.querySelectorAll("[data-status]").forEach(b => b.onclick = async () => {
+      const { id, status } = b.dataset;
+      if (f) await f.fs.updateDoc(f.fs.doc(f.db, "orders", id), { status });
+      else {
+        const all = JSON.parse(localStorage.getItem("tamayoz_orders") || "[]");
+        const t = all.find(x => x.id === id); if (t) t.status = status;
+        localStorage.setItem("tamayoz_orders", JSON.stringify(all));
+        orders = all; draw();
+      }
+    });
+  };
+  $("#orderSearch").addEventListener("input", draw);
+
+  if (f){
+    firstSnapshot = true;
+    const q = f.fs.query(f.fs.collection(f.db, "orders"),
+      f.fs.orderBy("createdAt", "desc"), f.fs.limit(200));
+    unsubOrders = f.fs.onSnapshot(q, snap => {
+      if (!firstSnapshot)
+        snap.docChanges().filter(c => c.type === "added")
+          .forEach(c => notifyNewOrder(c.doc.data()));
+      firstSnapshot = false;
+      orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      draw();
+    }, err => { console.error(err); $("#ordersList").innerHTML =
+      `<p class="hint">مش قادرين نقرا التسجيلات — اتأكد إنك داخل بحساب الأدمن وإن قواعد Firestore مظبوطة.</p>`; });
+  } else {
+    orders = JSON.parse(localStorage.getItem("tamayoz_orders") || "[]");
+    draw();
+  }
+}
+
+function hideAdmin(){
+  if (unsubOrders){ unsubOrders(); unsubOrders = null; }
+  adminEl.classList.add("hidden");
+  $("#app").classList.remove("hidden");
+  history.replaceState(null, "", location.pathname);
+  render();
+}
+
+function route(){
+  if (location.hash === "#admin") showAdmin();
+  else { adminEl.classList.add("hidden"); $("#app").classList.remove("hidden"); }
+}
+window.addEventListener("hashchange", route);
+
+$("#year").textContent = new Date().getFullYear();
+listenSettings().then(() => { render(); route(); });
+</script>
+</body>
+</html>

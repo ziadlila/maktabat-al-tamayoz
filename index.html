@@ -158,14 +158,14 @@
 <div class="wrap">
   <header>
     <img class="avatar" id="ownerAvatar" alt="لوجو مكتبة التميز">
-    <p class="welcome">أهلًا وسهلًا، أرحب بكم في</p>
-    <h1>مكتبة <span class="gold">التميز</span></h1>
-    <p class="slogan">التميز دايمًا معاك ✨</p>
-    <p class="tagline">مذكرات • كتب • دفاتر تحضير • حفلة التخرج<br>كلية التربية النوعية — جامعة الزقازيق</p>
-    <p class="credit">تصميم وإعداد الباشمهندس زياد عبده</p>
+    <p class="welcome" id="welcomeText">أهلًا وسهلًا، أرحب بكم في</p>
+    <h1 id="libraryTitle">مكتبة <span class="gold">التميز</span></h1>
+    <p class="slogan" id="sloganText">التميز دايمًا معاك ✨</p>
+    <p class="tagline" id="taglineText">مذكرات • كتب • دفاتر تحضير • حفلة التخرج<br>كلية التربية النوعية — جامعة الزقازيق</p>
+    <p class="credit" id="creditText">تصميم وإعداد الباشمهندس زياد عبده</p>
     <div class="actions">
       <button class="install-btn hidden" id="installBtn" type="button">📲 ثبّت التطبيق على موبايلك</button>
-      <a class="fb-btn" href="https://www.facebook.com/share/1GFayN8V2r/" target="_blank" rel="noopener">
+      <a class="fb-btn" id="fbBtn" href="https://www.facebook.com/share/1GFayN8V2r/" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg>
         تابعنا على فيسبوك
       </a>
@@ -188,7 +188,7 @@
   <footer>
     مكتبة التميز © <span id="year"></span> — التميز دايمًا معاك ✨<br>
     تصميم وإعداد الباشمهندس زياد عبده<br>
-    <a href="https://www.facebook.com/share/1GFayN8V2r/" target="_blank" rel="noopener">صفحتنا على فيسبوك</a> •
+    <a id="fbFooter" href="https://www.facebook.com/share/1GFayN8V2r/" target="_blank" rel="noopener">صفحتنا على فيسبوك</a> •
     <a href="#admin" id="adminLink">دخول الإدارة</a>
   </footer>
 </div>
@@ -226,6 +226,17 @@ const state = {
   prices: { ...CFG.defaultPrices },
   announcement: "",
   registrationOpen: true,
+  ui: {
+    welcome: "أهلًا وسهلًا، أرحب بكم في",
+    title: "مكتبة التميز",
+    slogan: "التميز دايمًا معاك ✨",
+    tagline: "مذكرات • كتب • دفاتر تحضير • حفلة التخرج\nكلية التربية النوعية — جامعة الزقازيق",
+    credit: "تصميم وإعداد الباشمهندس زياد عبده",
+    facebookUrl: "https://www.facebook.com/share/1GFayN8V2r/"
+  },
+  productMeta: {},      // { notes:{label,visible}, ... } من لوحة الإدارة
+  customLogo: null,     // لوجو مرفوع من لوحة الإدارة
+  customBg: null,       // خلفية مرفوعة من لوحة الإدارة
   screenshot: null    // dataURL مضغوطة
 };
 
@@ -297,7 +308,10 @@ function render(){
     bindChoices(items, it => { state.department = it.value; state.step = 3; render(); });
   }
   else if (state.step === 3){
-    const items = PRODUCTS.map(p => ({ ...p, value:p.id, sub: money(state.prices[p.id]) }));
+    const items = PRODUCTS
+      .filter(p => state.productMeta[p.id]?.visible !== false)
+      .map(p => ({ ...p, label: state.productMeta[p.id]?.label || p.label,
+                   value:p.id, sub: money(state.prices[p.id]) }));
     screenEl.innerHTML = `${backBtn(state.type === "طالب" ? 2 : 0)}<h2>عايز تحجز إيه؟</h2>
       <p class="hint">اختار اللي محتاجه وهيظهرلك السعر</p>${choices(items)}`;
     bindBack(state.type === "طالب" ? 2 : 0);
@@ -318,7 +332,10 @@ function render(){
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function productLabel(){ return PRODUCTS.find(p => p.id === state.product)?.label || ""; }
+function productLabel(){
+  return state.productMeta[state.product]?.label ||
+         PRODUCTS.find(p => p.id === state.product)?.label || "";
+}
 
 function renderForm(){
   const price = state.prices[state.product];
@@ -491,6 +508,26 @@ function currentSettings(){
     registrationOpen: state.registrationOpen
   };
 }
+function applyUI(){
+  const ui = state.ui;
+  $("#welcomeText").textContent = ui.welcome;
+  $("#libraryTitle").textContent = ui.title;
+  document.title = ui.title + " — " + ui.slogan.replace(/✨/g, "").trim();
+  $("#sloganText").textContent = ui.slogan;
+  $("#taglineText").innerHTML = esc(ui.tagline).replace(/\n/g, "<br>");
+  $("#creditText").textContent = ui.credit;
+  const fbOk = /^https:\/\/(www\.)?facebook\.com\//.test(ui.facebookUrl || "");
+  $("#fbBtn").href = fbOk ? ui.facebookUrl : "#";
+  $("#fbFooter").href = fbOk ? ui.facebookUrl : "#";
+  if (state.customLogo){
+    $("#ownerAvatar").src = state.customLogo;
+    document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')
+      .forEach(l => l.href = state.customLogo);
+  }
+  if (state.customBg)
+    $("#bgPhoto").style.backgroundImage = `url(${state.customBg})`;
+}
+
 function applySettings(data, { rerender = true } = {}){
   if (!data) return;
   if (data.prices) state.prices = { ...state.prices, ...data.prices };
@@ -498,6 +535,11 @@ function applySettings(data, { rerender = true } = {}){
   if (Array.isArray(data.transferNumbers) && data.transferNumbers.length) CFG.transferNumbers = data.transferNumbers;
   if (typeof data.announcement === "string") state.announcement = data.announcement;
   if (typeof data.registrationOpen === "boolean") state.registrationOpen = data.registrationOpen;
+  if (data.ui) state.ui = { ...state.ui, ...data.ui };
+  if (data.productMeta) state.productMeta = data.productMeta;
+  if (data.customLogo) state.customLogo = data.customLogo;
+  if (data.customBg) state.customBg = data.customBg;
+  applyUI();
 
   const bar = $("#announceBar");
   bar.textContent = state.announcement;
@@ -651,7 +693,33 @@ async function showAdmin(){
       التسجيل مفتوح
     </label>
 
-    <h2 style="margin-top:22px;font-size:1.1rem">💰 الأسعار (بالجنيه)</h2>
+    <h2 style="margin-top:22px;font-size:1.1rem">🎨 واجهة المستخدم</h2>
+    <p class="hint">انت بس اللي تقدر تعدّل هنا، وكل تعديل بيظهر عند الناس لحظيًا</p>
+    <label class="f" for="uiWelcome">كلمة الترحيب</label>
+    <input type="text" id="uiWelcome">
+    <label class="f" for="uiTitle">اسم المكتبة</label>
+    <input type="text" id="uiTitle">
+    <label class="f" for="uiSlogan">الشعار</label>
+    <input type="text" id="uiSlogan">
+    <label class="f" for="uiTagline">السطر التعريفي (كل سطر في سطر)</label>
+    <textarea id="uiTagline" rows="2"></textarea>
+    <label class="f" for="uiCredit">سطر التصميم والإعداد</label>
+    <input type="text" id="uiCredit">
+    <label class="f" for="uiFacebook">رابط فيسبوك</label>
+    <input type="text" id="uiFacebook" dir="ltr" style="text-align:left">
+    <label class="f">اللوجو (الصورة المصغرة)</label>
+    <label class="upload" id="logoUploadBox">
+      <span>🖼️ اضغط لتغيير اللوجو</span>
+      <input type="file" id="logoFile" accept="image/*" class="hidden">
+    </label>
+    <label class="f">صورة الخلفية</label>
+    <label class="upload" id="bgUploadBox">
+      <span>🖼️ اضغط لتغيير صورة الخلفية</span>
+      <input type="file" id="bgFile" accept="image/*" class="hidden">
+    </label>
+
+    <h2 style="margin-top:22px;font-size:1.1rem">📦 المنتجات والأسعار (بالجنيه)</h2>
+    <p class="hint">غيّر الاسم أو السعر، وشيل علامة «ظاهر» لو عايز تخفي حاجة مؤقتًا</p>
     <div id="priceEditor"></div>
 
     <h2 style="margin-top:22px;font-size:1.1rem">💸 أرقام التحويل (كاش)</h2>
@@ -678,11 +746,37 @@ async function showAdmin(){
   // محرر الإعدادات العامة
   $("#announceInput").value = state.announcement || "";
   $("#regOpen").checked = state.registrationOpen;
+  $("#uiWelcome").value = state.ui.welcome;
+  $("#uiTitle").value = state.ui.title;
+  $("#uiSlogan").value = state.ui.slogan;
+  $("#uiTagline").value = state.ui.tagline;
+  $("#uiCredit").value = state.ui.credit;
+  $("#uiFacebook").value = state.ui.facebookUrl;
+  let pendingLogo = null, pendingBg = null;
+  const bindImgUpload = (inputId, boxId, done) => {
+    document.getElementById(inputId).addEventListener("change", async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const data = await compressImage(file);
+        done(data);
+        document.getElementById(boxId).innerHTML =
+          `<img src="${data}" alt="معاينة"><div style="margin-top:8px">اترفعت ✓ — اضغط «حفظ ونشر فورًا» عشان تظهر للناس</div>`;
+      } catch { toast("معرفناش نقرا الصورة دي"); }
+    });
+  };
+  bindImgUpload("logoFile", "logoUploadBox", d => pendingLogo = d);
+  bindImgUpload("bgFile", "bgUploadBox", d => pendingBg = d);
   $("#priceEditor").innerHTML = PRODUCTS.map(p => `
-    <div class="price-row">
-      <label for="price-${p.id}">${p.emoji} ${p.label}</label>
+    <div class="price-row" style="grid-template-columns:1fr 110px;align-items:center">
+      <input type="text" id="prodLabel-${p.id}" value="${esc(state.productMeta[p.id]?.label || p.label)}">
       <input type="number" id="price-${p.id}" min="0" value="${Number(state.prices[p.id]) || 0}">
-    </div>`).join("");
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:6px 0 12px;font-weight:700;font-size:.9rem">
+      <input type="checkbox" id="prodVisible-${p.id}" style="width:20px;height:20px;accent-color:var(--gold)"
+        ${state.productMeta[p.id]?.visible !== false ? "checked" : ""}>
+      ${p.emoji} ظاهر للطلاب
+    </label>`).join("");
   $("#payEditor").innerHTML = CFG.transferNumbers.map((t, i) => `
     <div class="price-row" style="grid-template-columns:1fr 1fr">
       <input type="text" id="payLabel-${i}" value="${esc(t.label)}" placeholder="اسم المحفظة">
@@ -692,10 +786,25 @@ async function showAdmin(){
   $("#deptEditor").value = CFG.departments.join("\n");
 
   $("#savePrices").onclick = async () => {
-    const prices = {};
-    PRODUCTS.forEach(p => prices[p.id] = Math.max(0, Number($(`#price-${p.id}`).value) || 0));
+    const prices = {}, productMeta = {};
+    PRODUCTS.forEach(p => {
+      prices[p.id] = Math.max(0, Number($(`#price-${p.id}`).value) || 0);
+      productMeta[p.id] = {
+        label: $(`#prodLabel-${p.id}`).value.trim() || p.label,
+        visible: $(`#prodVisible-${p.id}`).checked
+      };
+    });
     const settings = {
       prices,
+      productMeta,
+      ui: {
+        welcome: $("#uiWelcome").value.trim(),
+        title: $("#uiTitle").value.trim() || "مكتبة التميز",
+        slogan: $("#uiSlogan").value.trim(),
+        tagline: $("#uiTagline").value.trim(),
+        credit: $("#uiCredit").value.trim(),
+        facebookUrl: $("#uiFacebook").value.trim()
+      },
       announcement: $("#announceInput").value.trim(),
       registrationOpen: $("#regOpen").checked,
       transferNumbers: CFG.transferNumbers.map((_, i) => ({
@@ -705,6 +814,10 @@ async function showAdmin(){
       })).filter(t => t.label && t.number),
       departments: $("#deptEditor").value.split("\n").map(s => s.trim()).filter(Boolean)
     };
+    if (pendingLogo) settings.customLogo = pendingLogo;
+    else if (state.customLogo) settings.customLogo = state.customLogo;
+    if (pendingBg) settings.customBg = pendingBg;
+    else if (state.customBg) settings.customBg = state.customBg;
     try {
       await saveSettings(settings);
       toast("اتنشر فورًا عند كل المستخدمين ⚡");

@@ -8,7 +8,7 @@
 // ============================================================
 
 const CORS = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://ziadlila.github.io",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
 };
@@ -35,6 +35,8 @@ export default {
     const required = ["fullName", "phone", "productLabel", "operationNumber", "transferTo"];
     if (required.some(k => !o[k] || String(o[k]).length > 200))
       return json({ ok: false, error: "Invalid order" }, 400);
+    if (!/^01[0-9]{9}$/.test(String(o.phone).replace(/[\s-]/g, "")))
+      return json({ ok: false, error: "Invalid phone" }, 400);
     if (o.screenshot && String(o.screenshot).length > 900000)
       return json({ ok: false, error: "Screenshot too large" }, 413);
 

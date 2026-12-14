@@ -1,11 +1,6 @@
 rules_version = '2';
 
-// ============================================================
 // قواعد حماية Firestore — مكتبة التميز
-// قبل النشر: استبدل إيميل الأدمن اللي تحت بإيميلك الحقيقي
-// (نفس الإيميل اللي هتعمله في Firebase Authentication)
-// ============================================================
-
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -14,24 +9,43 @@ service cloud.firestore {
         && request.auth.token.email == 'ziadlela8@gmail.com';
     }
 
-    // الإعدادات العامة (الأسعار، الأقسام، أرقام التحويل، الإعلان):
-    // الكل يقرأها وبتتزامن لحظيًا، والأدمن بس يغيّرها
+    // الإعدادات العامة: الكل يقرأها لحظيًا، والأدمن بس يغيّرها
     match /settings/{docId} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    // التسجيلات: أي زائر يقدر يسجّل، والأدمن بس يشوف ويعدّل
+    // التسجيلات: أي زائر يسجّل ببيانات سليمة الشكل، والأدمن بس يشوف ويعدّل
     match /orders/{orderId} {
       allow create: if
-        request.resource.data.fullName is string
-        && request.resource.data.fullName.size() >= 8
-        && request.resource.data.phone is string
-        && request.resource.data.operationNumber is string
+        request.resource.data.keys().hasOnly(['type','year','department','product','noteType','productLabel','price','fullName','phone','transferTo','operationNumber','screenshot','status','createdAt'])
+        && request.resource.data.type == 'طالب'
+        && request.resource.data.year in ['الفرقة الأولى','الفرقة الثانية','الفرقة الثالثة','الفرقة الرابعة']
+        && request.resource.data.department is string
+        && request.resource.data.department.size() >= 2
+        && request.resource.data.department.size() <= 80
         && request.resource.data.product in ['notes', 'books', 'graduation', 'prep']
+        && (request.resource.data.noteType == null
+            || request.resource.data.noteType in ['مقالي','إلكتروني'])
+        && request.resource.data.productLabel is string
+        && request.resource.data.productLabel.size() <= 60
+        && request.resource.data.price is number
+        && request.resource.data.price >= 0
+        && request.resource.data.price <= 100000
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 8
+        && request.resource.data.fullName.size() <= 100
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('01[0-9]{9}')
+        && request.resource.data.transferTo is string
+        && request.resource.data.transferTo.size() <= 60
+        && request.resource.data.operationNumber is string
+        && request.resource.data.operationNumber.size() >= 4
+        && request.resource.data.operationNumber.size() <= 30
         && request.resource.data.status == 'جديد'
-        // سكرين التحويل مضغوطة ومحفوظة كنص داخل المستند
+        && request.resource.data.createdAt == request.time
         && request.resource.data.screenshot is string
+        && request.resource.data.screenshot.matches('data:image/(jpeg|png|webp);base64,.*')
         && request.resource.data.screenshot.size() < 800000;
       allow read, update, delete: if isAdmin();
     }

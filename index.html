@@ -893,7 +893,7 @@ async function showAdmin(){
         🧾 رقم العملية: <b>${esc(o.operationNumber)}</b><br>
         🕐 ${o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString("ar-EG") :
               o.createdAt ? new Date(o.createdAt).toLocaleString("ar-EG") : ""}
-        ${o.screenshot ? `<img src="${o.screenshot}" alt="سكرين التحويل" onclick="window.open(this.src)">` : ""}
+        ${/^data:image\/(jpeg|png|webp);base64,/.test(o.screenshot || "") ? `<img src="${esc(o.screenshot)}" alt="سكرين التحويل" onclick="window.open(this.src)">` : ""}
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
           ${["جديد","تم تأكيد التحويل","تم التسليم"].map(s =>
             `<button class="mini" data-status="${s}" data-id="${esc(o.id)}">${s}</button>`).join("")}

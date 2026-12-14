@@ -43,7 +43,7 @@ window.APP_CONFIG = {
 // سيبه فاضي لحد ما الـ Worker يتنشر، وبعدين حط رابطه هنا.
 // ممنوع تحط توكن البوت هنا — التوكن بيتحط سرّي في الـ Worker بس.
 // ============================================================
-window.TELEGRAM_NOTIFY_URL = "";
+window.TELEGRAM_NOTIFY_URL = "https://tamayoz-notify.ziadlela8.workers.dev/";
 
 // ============================================================
 // إعدادات Firebase

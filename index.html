@@ -35,19 +35,19 @@
     background:linear-gradient(180deg, rgba(10,14,24,.42) 0%, rgba(10,14,24,.72) 42%, rgba(10,14,24,.95) 78%, #0e1420 100%);
   }
   .wrap{max-width:520px; margin:0 auto; padding:14px 16px 44px}
-  header{text-align:center; padding:20px 8px 4px; text-shadow:0 2px 14px rgba(0,0,0,.75)}
+  header{text-align:center; padding:14px 8px 2px; text-shadow:0 2px 14px rgba(0,0,0,.75)}
   .avatar{
-    width:122px;height:122px;border-radius:50%;object-fit:contain;
+    width:92px;height:92px;border-radius:50%;object-fit:contain;
     border:3px solid var(--gold); box-shadow:0 14px 40px rgba(0,0,0,.6);
     background:transparent;
   }
-  .welcome{margin:16px 0 0; font-size:1rem; font-weight:700; color:#e8ecf3}
-  h1{margin:0; font-size:2.45rem; font-weight:900; letter-spacing:.5px; line-height:1.3}
+  .welcome{margin:10px 0 0; font-size:.95rem; font-weight:700; color:#e8ecf3}
+  h1{margin:0; font-size:2.05rem; font-weight:900; letter-spacing:.5px; line-height:1.3}
   h1 .gold{color:var(--gold)}
-  .slogan{margin:2px 0 0; color:var(--gold2); font-weight:800; font-size:1.12rem}
-  .tagline{margin:10px 0 0; color:#c9d2e0; font-size:.9rem; font-weight:600; line-height:1.9}
-  .credit{margin:6px 0 0; color:var(--gold2); font-weight:700; font-size:.88rem}
-  .actions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px}
+  .slogan{margin:0; color:var(--gold2); font-weight:800; font-size:1.05rem}
+  .tagline{margin:7px 0 0; color:#c9d2e0; font-size:.86rem; font-weight:600; line-height:1.75}
+  .credit{margin:4px 0 0; color:var(--gold2); font-weight:700; font-size:.86rem}
+  .actions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px}
   .fb-btn,.install-btn{
     display:inline-flex; align-items:center; gap:8px;
     text-decoration:none; font-weight:800; cursor:pointer; font-family:inherit;
@@ -60,17 +60,19 @@
   .install-hint{margin:10px 0 0; color:#c9d2e0; font-size:.85rem; font-weight:600; line-height:1.9}
   .card{
     background:var(--card); border:1px solid var(--line); border-radius:22px;
-    padding:24px 20px; margin-top:20px; backdrop-filter:blur(10px);
+    padding:20px 18px; margin-top:16px; backdrop-filter:blur(10px);
     box-shadow:0 18px 44px rgba(0,0,0,.45);
   }
   .steps{display:flex; gap:6px; margin-bottom:20px}
-  #screen{min-height:340px}
+  #screen{min-height:300px}
   body{overflow-anchor:none}
   .steps span{flex:1; height:5px; border-radius:99px; background:rgba(255,255,255,.14)}
   .steps span.on{background:var(--gold)}
   h2{margin:0 0 6px; font-size:1.35rem; font-weight:800; line-height:1.6}
   .hint{margin:0 0 18px; color:var(--muted); font-size:.95rem; line-height:1.9}
-  .grid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .grid.three{grid-template-columns:1fr 1fr 1fr; gap:9px}
+  .grid.three .choice{padding:13px 5px; font-size:.88rem; line-height:1.55}
   .grid.one{grid-template-columns:1fr}
   .choice{
     appearance:none; border:1.5px solid rgba(255,255,255,.16); background:var(--card2);
@@ -164,7 +166,7 @@
     <h1 id="libraryTitle">مكتبة <span class="gold">التميز</span></h1>
     <p class="slogan" id="sloganText">التميز دايمًا معاك ✨</p>
     <p class="tagline" id="taglineText">مذكرات • كتب • دفاتر تحضير • حفلة التخرج<br>كلية التربية النوعية — جامعة الزقازيق</p>
-    <p class="credit" id="creditText">تصميم وإعداد الباشمهندس زياد عبده</p>
+    <p class="credit" id="creditText">تصميم وإعداد البشمهندس زياد عبدو</p>
     <div class="actions">
       <button class="install-btn hidden" id="installBtn" type="button">📲 ثبّت التطبيق على موبايلك</button>
       <a class="fb-btn" id="fbBtn" href="https://www.facebook.com/share/1GFayN8V2r/" target="_blank" rel="noopener">
@@ -189,7 +191,7 @@
 
   <footer>
     مكتبة التميز © <span id="year"></span> — التميز دايمًا معاك ✨<br>
-    تصميم وإعداد الباشمهندس زياد عبده<br>
+    تصميم وإعداد البشمهندس زياد عبدو<br>
     <a id="fbFooter" href="https://www.facebook.com/share/1GFayN8V2r/" target="_blank" rel="noopener">صفحتنا على فيسبوك</a> •
     <a href="#admin" id="adminLink">دخول الإدارة</a>
   </footer>
@@ -233,7 +235,7 @@ const state = {
     title: "مكتبة التميز",
     slogan: "التميز دايمًا معاك ✨",
     tagline: "مذكرات • كتب • دفاتر تحضير • حفلة التخرج\nكلية التربية النوعية — جامعة الزقازيق",
-    credit: "تصميم وإعداد الباشمهندس زياد عبده",
+    credit: "تصميم وإعداد البشمهندس زياد عبدو",
     facebookUrl: "https://www.facebook.com/share/1GFayN8V2r/"
   },
   productMeta: {},      // { notes:{label,visible}, ... } من لوحة الإدارة
@@ -262,7 +264,7 @@ function drawSteps(){
 }
 
 function choices(items, onclick, cols){
-  return `<div class="grid ${cols === 1 ? "one" : ""}">` + items.map((it, i) =>
+  return `<div class="grid ${cols === 1 ? "one" : cols === 3 ? "three" : ""}">` + items.map((it, i) =>
     `<button class="choice" data-i="${i}">${it.emoji ? `<span class="emoji">${it.emoji}</span>` : ""}${esc(it.label)}${it.sub ? `<span class="sub">${esc(it.sub)}</span>` : ""}</button>`
   ).join("") + `</div>`;
 }
@@ -305,7 +307,7 @@ function render(){
   else if (state.step === 2){
     const items = CFG.departments.map(d => ({ label:d, value:d }));
     screenEl.innerHTML = `${backBtn(1)}<h2>قسمك إيه؟</h2>
-      <p class="hint">أقسام كلية التربية النوعية</p>${choices(items)}`;
+      <p class="hint">أقسام كلية التربية النوعية</p>${choices(items, null, 3)}`;
     bindBack(1);
     bindChoices(items, it => { state.department = it.value; state.step = 3; render(); });
   }
@@ -538,6 +540,7 @@ function applySettings(data, { rerender = true } = {}){
   if (typeof data.announcement === "string") state.announcement = data.announcement;
   if (typeof data.registrationOpen === "boolean") state.registrationOpen = data.registrationOpen;
   if (data.ui) state.ui = { ...state.ui, ...data.ui };
+  state.ui.credit = (state.ui.credit || "").replace("الباشمهندس زياد عبده", "البشمهندس زياد عبدو");
   if (data.productMeta) state.productMeta = data.productMeta;
   if (data.customLogo) state.customLogo = data.customLogo;
   if (data.customBg) state.customBg = data.customBg;

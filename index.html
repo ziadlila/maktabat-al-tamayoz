@@ -374,7 +374,7 @@ const state = {
 const $ = s => document.querySelector(s);
 const screenEl = $("#screen"), errBox = $("#errBox");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money = n => (Number(n) > 0 ? Number(n).toLocaleString("ar-EG") + " جنيه" : "يُحدَّد عند التأكيد");
+const money = n => (Number(n) > 0 ? Number(n).toLocaleString("ar-EG") + " جنيه" : "💰 السعر لم يُحدَّد بعد");
 
 function showErr(msg){ errBox.textContent = msg; errBox.classList.add("show"); }
 function clearErr(){ errBox.classList.remove("show"); }
@@ -539,7 +539,7 @@ function renderForm(){
     ${state.product === "graduation" ? `
     <div class="cap-notes">
       <h3>🎓 عايز تطبع جملة على <span class="gold">الكاب</span> بتاعك؟ <span class="optional">اختياري</span></h3>
-      <p>دي لحظتك يا بطل! ✨ اكتب الجملة اللي نفسك تتطبع على كاب التخرج، ولو مش عايز تطبع حاجة سيبها فاضية وكمّل عادي.</p>
+      <p>دي لحظتك يا بطل! ✨ اكتب الجملة اللي نفسك تتطبع على كاب التخرج، ولو مش عايز تطبع حاجة سيبها فاضية وكمّل عادي.<br>💰 خلي بالك: طباعة الكاب برسوم إضافية، والسعر لم يُحدَّد بعد وهيتعلن قريبًا.</p>
       <textarea id="capNote" maxlength="200" placeholder="مثال: الحمد لله الذي بنعمته تتم الصالحات 🎓"></textarea>
     </div>` : ""}
 

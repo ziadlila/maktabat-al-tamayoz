@@ -99,6 +99,22 @@
   .subjects-total{margin-top:16px; background:#fbf6ea; border:1px solid var(--line);
     border-radius:14px; padding:13px 16px; font-size:1rem; font-weight:700; line-height:1.9; text-align:center}
   .subjects-total b{color:#1e9e4a; font-size:1.15rem}
+  .cap-notes{margin-top:26px; padding:20px 18px 16px; border-radius:20px; position:relative;
+    background:linear-gradient(150deg,#123a7d 0%,#1d5fb8 55%,#0e7c86 100%);
+    border:2px solid var(--gold); box-shadow:0 14px 30px rgba(18,58,125,.35); color:#fff; overflow:hidden}
+  .cap-notes::before{content:"🎓"; position:absolute; inset-inline-end:10px; top:6px;
+    font-size:2.6rem; opacity:.35; transform:rotate(-12deg)}
+  .cap-notes h3{margin:0 0 4px; font-size:1.25rem; font-weight:900; line-height:1.7}
+  .cap-notes h3 .gold{color:#f4cf6b}
+  .cap-notes p{margin:0 0 14px; font-size:.95rem; font-weight:600; line-height:1.9; color:#eaf2ff}
+  .cap-notes textarea{width:100%; min-height:74px; resize:vertical; border-radius:14px;
+    border:2px dashed rgba(244,207,107,.85); background:rgba(255,255,255,.96);
+    padding:13px 14px; font-family:inherit; font-size:1.05rem; font-weight:700;
+    color:#123a7d; line-height:1.8}
+  .cap-notes textarea:focus{outline:3px solid rgba(244,207,107,.55)}
+  .cap-notes .optional{display:inline-block; margin-inline-start:6px; padding:1px 12px;
+    border-radius:99px; background:#f4cf6b; color:#221a05; font-size:.8rem; font-weight:900;
+    vertical-align:middle}
   .choice .emoji{font-size:1.7rem; display:block; margin-bottom:6px}
   label.f{display:block; margin:16px 0 7px; font-weight:700; font-size:.97rem}
   .form-sec{margin:26px 0 4px; padding-top:20px; border-top:1px solid var(--line);
@@ -520,6 +536,12 @@ function renderForm(){
 
     <label class="f" for="phone">رقم موبايلك للتواصل *</label>
     <input type="tel" id="phone" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel">
+    ${state.product === "graduation" ? `
+    <div class="cap-notes">
+      <h3>🎓 عايز تطبع جملة على <span class="gold">الكاب</span> بتاعك؟ <span class="optional">اختياري</span></h3>
+      <p>دي لحظتك يا بطل! ✨ اكتب الجملة اللي نفسك تتطبع على كاب التخرج، ولو مش عايز تطبع حاجة سيبها فاضية وكمّل عادي.</p>
+      <textarea id="capNote" maxlength="200" placeholder="مثال: الحمد لله الذي بنعمته تتم الصالحات 🎓"></textarea>
+    </div>` : ""}
 
     <div class="form-sec">٢) التحويل</div>
     <p class="hint" style="margin-bottom:10px">حوّل المبلغ على أي رقم كاش من دول:</p>
@@ -531,8 +553,11 @@ function renderForm(){
       ${CFG.transferNumbers.map(t => `<option value="${esc(t.label)} ${esc(t.number)}">${esc(t.label)} — ${esc(t.number)}</option>`).join("")}
     </select>
 
-    <label class="f" for="opNum">رقم العملية *</label>
-    <input type="text" id="opNum" placeholder="رقم عملية التحويل اللي ظهرلك" inputmode="numeric">
+    <div id="opWrap" class="hidden">
+      <label class="f" for="opNum">رقم العملية *</label>
+      <input type="text" id="opNum" placeholder="رقم العملية ١٢ رقم زي ما ظهرلك" inputmode="numeric" maxlength="12">
+    </div>
+    <p class="hint hidden" id="etisalatHint" style="margin-top:12px">اتصالات كاش من غير رقم عملية، ما تقلقش ✅ بس اتأكد إن سكرين التحويل باين فيه المبلغ ورقمك اللي حوّلت منه.</p>
 
     <div class="form-sec">٣) إثبات التحويل</div>
     <label class="f">سكرين شوت التحويل *</label>
@@ -544,6 +569,15 @@ function renderForm(){
     <div style="height:18px"></div>
     <button class="btn" id="submitBtn">تأكيد التسجيل ✅</button>`;
   bindBack(state.product === "notes" ? (subjectsFor() ? "subjects" : "notesType") : 3);
+
+  // فودافون كاش برقم عملية ١٢ رقم، واتصالات كاش من غير رقم عملية
+  const syncOpField = () => {
+    const v = $("#transferTo").value;
+    $("#opWrap").classList.toggle("hidden", !v.includes("فودافون"));
+    $("#etisalatHint").classList.toggle("hidden", !v.includes("اتصالات"));
+  };
+  $("#transferTo").addEventListener("change", syncOpField);
+  syncOpField();
 
   screenEl.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
     try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "اتنسخ ✓"; }
@@ -574,9 +608,10 @@ function renderForm(){
 // إعادة رسم الفورم مع الحفاظ على الصورة المرفوعة (عند تغييرها)
 function renderFormKeep(){
   const keep = {};
-  ["fullName","phone","transferTo","opNum"].forEach(id => keep[id] = document.getElementById(id)?.value || "");
+  ["fullName","phone","transferTo","opNum","capNote"].forEach(id => keep[id] = document.getElementById(id)?.value || "");
   renderForm();
   Object.entries(keep).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+  $("#transferTo")?.dispatchEvent(new Event("change"));
   if (state.screenshot)
     $("#uploadBox").innerHTML = `<img src="${state.screenshot}" alt="سكرين التحويل"><div style="margin-top:8px">اضغط لتغيير الصورة</div><input type="file" id="shot" accept="image/*" class="hidden">`;
 }
@@ -603,8 +638,9 @@ function compressImage(file){
 }
 
 /* مراجعة سكرين التحويل بقراءة النص اللي فيه (OCR):
-   لازم يظهر فيه رقم العملية أو رقم التحويل أو المبلغ */
-async function verifyScreenshot(dataUrl, operationNumber, transferTo, price){
+   فودافون: رقم العملية أو رقم التحويل أو المبلغ.
+   اتصالات (من غير رقم عملية): المبلغ ورقم المرسل أو رقم التحويل. */
+async function verifyScreenshot(dataUrl, operationNumber, transferTo, price, phone){
   try {
     if (!window.Tesseract){
       await new Promise((res, rej) => {
@@ -619,10 +655,16 @@ async function verifyScreenshot(dataUrl, operationNumber, transferTo, price){
       .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
       .replace(/[^0-9]/g, "");
     const transferDigits = String(transferTo).replace(/[^0-9]/g, "");
+    const phoneDigits = String(phone || "").replace(/[^0-9]/g, "");
     const priceDigits = String(Math.round(Number(price) || 0));
-    return digits.includes(operationNumber)
-        || (transferDigits.length >= 11 && digits.includes(transferDigits.slice(-11)))
-        || (priceDigits.length >= 2 && digits.includes(priceDigits));
+    const hasAmount = priceDigits.length >= 2 && digits.includes(priceDigits);
+    const hasTransferNum = transferDigits.length >= 11 && digits.includes(transferDigits.slice(-11));
+    if (String(transferTo).includes("اتصالات")){
+      const hasSender = phoneDigits.length >= 11 && digits.includes(phoneDigits.slice(-11));
+      return hasAmount && (hasSender || hasTransferNum);
+    }
+    return (operationNumber && digits.includes(operationNumber))
+        || hasTransferNum || hasAmount;
   } catch (e) {
     console.warn("OCR فشل", e);
     return false;
@@ -634,26 +676,32 @@ async function submitOrder(){
   const fullName = $("#fullName").value.trim().replace(/\s+/g, " ");
   const phone = $("#phone").value.trim();
   const transferTo = $("#transferTo").value;
-  const operationNumber = $("#opNum").value.replace(/[\s-]/g, "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const isEtisalat = transferTo.includes("اتصالات");
+  const operationNumber = isEtisalat ? ""
+    : $("#opNum").value.replace(/[\s-]/g, "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const notes = ($("#capNote")?.value || "").trim().slice(0, 200);
 
   if (fullName.split(" ").length < 4) return showErr("من فضلك اكتب اسمك رباعي (٤ أسماء).");
   if (!/^01[0-9]{9}$/.test(phone.replace(/[\s-]/g, ""))) return showErr("اكتب رقم موبايل مصري صحيح من ١١ رقم بيبدأ بـ 01.");
   if (!transferTo) return showErr("اختار الرقم اللي حوّلت عليه.");
-  if (!/^[0-9]{10,14}$/.test(operationNumber)) return showErr("رقم العملية لازم يكون أرقام بس، من ١٠ لـ ١٤ رقم، زي ما هو مكتوب في رسالة التحويل بالظبط.");
+  if (!isEtisalat && !/^[0-9]{12}$/.test(operationNumber)) return showErr("رقم عملية فودافون كاش لازم يكون ١٢ رقم بالظبط، زي ما هو مكتوب في رسالة التحويل.");
   if (!state.screenshot) return showErr("لازم ترفق سكرين شوت التحويل.");
 
   const btn = $("#submitBtn");
   btn.disabled = true; btn.textContent = "بنراجع سكرين التحويل…";
-  const shotOk = await verifyScreenshot(state.screenshot, operationNumber, transferTo, orderPrice());
+  const shotOk = await verifyScreenshot(state.screenshot, operationNumber, transferTo, orderPrice(), phone);
   if (!shotOk){
     btn.disabled = false; btn.textContent = "تأكيد التسجيل ✅";
-    return showErr("السكرين ده مش باين فيه رقم العملية ولا مبلغ التحويل. ارفع سكرين رسالة التحويل نفسها ويكون رقم العملية والمبلغ ظاهرين فيها بوضوح.");
+    return showErr(isEtisalat
+      ? "السكرين ده مش باين فيه مبلغ التحويل ورقمك اللي حوّلت منه. ارفع سكرين رسالة التحويل نفسها ويكون المبلغ ورقم المرسل ظاهرين فيها بوضوح."
+      : "السكرين ده مش باين فيه رقم العملية ولا مبلغ التحويل. ارفع سكرين رسالة التحويل نفسها ويكون رقم العملية والمبلغ ظاهرين فيها بوضوح.");
   }
   btn.textContent = "جاري الإرسال…";
   const order = {
     type: state.type, year: state.year, department: state.department,
     product: state.product, noteType: state.noteType, productLabel: productLabel(),
     subjects: [...state.subjects],
+    notes,
     price: orderPrice(),
     fullName, phone, transferTo, operationNumber,
     screenshot: state.screenshot, status: "جديد"
@@ -1049,7 +1097,8 @@ async function showAdmin(){
         ${Array.isArray(o.subjects) && o.subjects.length ? `📚 المواد (${o.subjects.length.toLocaleString("ar-EG")}): ${o.subjects.map(esc).join("، ")}<br>` : ""}
         📱 ${esc(o.phone)}<br>
         💸 حوّل على: ${esc(o.transferTo)}<br>
-        🧾 رقم العملية: <b>${esc(o.operationNumber)}</b><br>
+        🧾 رقم العملية: <b>${esc(o.operationNumber || "بدون رقم عملية (اتصالات كاش)")}</b><br>
+        ${o.notes ? `🎓 ملاحظات الكاب: <b>${esc(o.notes)}</b><br>` : ""}
         🕐 ${o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString("ar-EG") :
               o.createdAt ? new Date(o.createdAt).toLocaleString("ar-EG") : ""}
         ${/^data:image\/(jpeg|png|webp);base64,/.test(o.screenshot || "") ? `<img src="${esc(o.screenshot)}" alt="سكرين التحويل" onclick="window.open(this.src)">` : ""}

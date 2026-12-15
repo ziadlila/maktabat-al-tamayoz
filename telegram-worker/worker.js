@@ -32,12 +32,16 @@ export default {
     catch { return json({ ok: false, error: "Invalid JSON" }, 400); }
 
     // تحقق أساسي من شكل التسجيل
-    const required = ["fullName", "phone", "productLabel", "operationNumber", "transferTo"];
+    const required = ["fullName", "phone", "productLabel", "transferTo"];
     if (required.some(k => !o[k] || String(o[k]).length > 200))
       return json({ ok: false, error: "Invalid order" }, 400);
     if (!/^01[0-9]{9}$/.test(String(o.phone).replace(/[\s-]/g, "")))
       return json({ ok: false, error: "Invalid phone" }, 400);
-    if (!/^[0-9]{10,14}$/.test(String(o.operationNumber)))
+    // فودافون كاش: رقم عملية ١٢ رقم بالظبط — اتصالات كاش: من غير رقم عملية
+    const opNum = String(o.operationNumber || "");
+    if (String(o.transferTo).includes("فودافون") && !/^[0-9]{12}$/.test(opNum))
+      return json({ ok: false, error: "Invalid operation number" }, 400);
+    if (opNum && !/^[0-9]{12}$/.test(opNum))
       return json({ ok: false, error: "Invalid operation number" }, 400);
     if (o.screenshot && String(o.screenshot).length > 900000)
       return json({ ok: false, error: "Screenshot too large" }, 413);
@@ -55,7 +59,8 @@ export default {
         : []),
       `📱 الموبايل: ${o.phone}`,
       `💸 حوّل على: ${o.transferTo}`,
-      `🧾 رقم العملية: ${o.operationNumber}`,
+      `🧾 رقم العملية: ${o.operationNumber || "بدون رقم عملية (اتصالات كاش)"}`,
+      ...(o.notes ? [`🎓 ملاحظات الكاب: ${String(o.notes).slice(0, 200)}`] : []),
     ];
     const caption = lines.join("\n").slice(0, 1024);
     const api = `https://api.telegram.org/bot${env.BOT_TOKEN}`;

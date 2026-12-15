@@ -18,7 +18,7 @@ service cloud.firestore {
     // التسجيلات: أي زائر يسجّل ببيانات سليمة الشكل، والأدمن بس يشوف ويعدّل
     match /orders/{orderId} {
       allow create: if
-        request.resource.data.keys().hasOnly(['type','year','department','product','noteType','subjects','productLabel','price','fullName','phone','transferTo','operationNumber','screenshot','status','createdAt'])
+        request.resource.data.keys().hasOnly(['type','year','department','product','noteType','subjects','notes','productLabel','price','fullName','phone','transferTo','operationNumber','screenshot','status','createdAt'])
         && request.resource.data.type == 'طالب'
         && request.resource.data.year in ['الفرقة الأولى','الفرقة الثانية','الفرقة الثالثة','الفرقة الرابعة']
         && request.resource.data.department is string
@@ -42,7 +42,10 @@ service cloud.firestore {
         && request.resource.data.transferTo is string
         && request.resource.data.transferTo.size() <= 60
         && request.resource.data.operationNumber is string
-        && request.resource.data.operationNumber.matches('[0-9]{10,14}')
+        && (request.resource.data.operationNumber == ''
+            || request.resource.data.operationNumber.matches('[0-9]{12}'))
+        && request.resource.data.notes is string
+        && request.resource.data.notes.size() <= 200
         && request.resource.data.status == 'جديد'
         && request.resource.data.createdAt == request.time
         && request.resource.data.screenshot is string

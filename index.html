@@ -96,6 +96,12 @@
   .subject.on{border-color:#1e9e4a; background:#e8f8ee}
   .subject.on .switch{background:#1e9e4a}
   .subject.on .switch::after{transform:translateX(-22px)}
+  .subject.both{cursor:default; flex-wrap:wrap}
+  .type-pills{display:flex; gap:8px; flex:none}
+  .type-pill{appearance:none; border:0; cursor:pointer; font-family:inherit;
+    font-size:.92rem; font-weight:800; padding:8px 14px; border-radius:99px;
+    background:#1c1c1e; color:#fff; transition:background .15s}
+  .type-pill.on{background:#1e9e4a}
   .subjects-total{margin-top:16px; background:#fbf6ea; border:1px solid var(--line);
     border-radius:14px; padding:13px 16px; font-size:1rem; font-weight:700; line-height:1.9; text-align:center}
   .subjects-total b{color:#1e9e4a; font-size:1.15rem}
@@ -348,7 +354,9 @@ const subjectPrice = () => Number(state.prices.notes) || 0;
 const orderPrice = () =>
   state.product === "notes" && state.subjects.length
     ? state.subjects.length * subjectPrice()
-    : Number(state.prices[state.product]) || 0;
+    : state.product === "notes" && state.noteType === "مقالي وإلكتروني معًا"
+      ? 2 * subjectPrice()
+      : Number(state.prices[state.product]) || 0;
 
 const state = {
   step: 1,            // طالب بس: 1 الفرقة، 2 القسم، 3 المنتج، 4 البيانات، 5 تم
@@ -436,13 +444,15 @@ function render(){
   else if (state.step === "notesType"){
     const items = [
       { label:"مقالي", value:"مقالي", emoji:"✍️", desc:"تلخيص للكتاب والشرح" },
-      { label:"إلكتروني", value:"إلكتروني", emoji:"💻", desc:"الأسئلة زي نظام الامتحانات: صح وغلط واختيار من متعدد" }
+      { label:"إلكتروني", value:"إلكتروني", emoji:"💻", desc:"الأسئلة زي نظام الامتحانات: صح وغلط واختيار من متعدد" },
+      { label:"مقالي وإلكتروني معًا", value:"مقالي وإلكتروني معًا", emoji:"✍️💻", desc:"خد شوية مواد مقالي وشوية إلكتروني، على حسب ما يناسبك" }
     ];
     screenEl.innerHTML = `${backBtn(3)}<h2>المذكرات مقالي ولا إلكتروني؟</h2>
       <p class="hint">المذكرات بتنقسم لجزئين، اختار اللي محتاجه</p>${choices(items)}`;
     bindBack(3);
     bindChoices(items, it => {
       state.noteType = it.value;
+      state.subjects = [];
       state.step = subjectsFor() ? "subjects" : 4;
       render();
     });
@@ -468,12 +478,24 @@ function render(){
 function renderSubjects(){
   const list = subjectsFor() || [];
   const unit = subjectPrice();
+  const both = state.noteType === "مقالي وإلكتروني معًا";
   const draw = () => {
     const n = state.subjects.length;
     screenEl.innerHTML = `${backBtn("notesType")}
       <h2>اختار مواد المذكرات ${esc(state.noteType)}</h2>
-      <p class="hint">فعّل المواد اللي عايزها بس، كل مادة بـ${money(unit)}، واضغط تاني عشان تقفلها</p>
-      <div class="subjects">${list.map(s => `
+      <p class="hint">${both
+        ? `كل مادة ليها زرارين: فعّل «مقالي» أو «إلكتروني» أو الاتنين، كل اختيار بـ${money(unit)}، واضغط تاني عشان تقفله`
+        : `فعّل المواد اللي عايزها بس، كل مادة بـ${money(unit)}، واضغط تاني عشان تقفلها`}</p>
+      <div class="subjects">${list.map(s => both ? `
+        <div class="subject both ${state.subjects.some(x => x.startsWith(s + " (")) ? "on" : ""}">
+          <span class="sname">${esc(s)}</span>
+          <span class="sprice">${money(unit)}</span>
+          <span class="type-pills">
+            ${["مقالي", "إلكتروني"].map(tp => `
+            <button type="button" class="type-pill ${state.subjects.includes(`${s} (${tp})`) ? "on" : ""}"
+              data-subject="${esc(s)}" data-type="${tp}" aria-pressed="${state.subjects.includes(`${s} (${tp})`)}">${tp}</button>`).join("")}
+          </span>
+        </div>` : `
         <button type="button" class="subject ${state.subjects.includes(s) ? "on" : ""}" data-subject="${esc(s)}" aria-pressed="${state.subjects.includes(s)}">
           <span class="sname">${esc(s)}</span>
           <span class="sprice">${money(unit)}</span>
@@ -481,17 +503,22 @@ function renderSubjects(){
         </button>`).join("")}
       </div>
       <div class="subjects-total">${n
-        ? `اخترت <b>${n.toLocaleString("ar-EG")}</b> ${n === 1 ? "مادة" : "مواد"} × ${money(unit)} = <b>${money(n * unit)}</b>`
+        ? `اخترت <b>${n.toLocaleString("ar-EG")}</b> ${both ? (n === 1 ? "اختيار" : "اختيارات") : (n === 1 ? "مادة" : "مواد")} × ${money(unit)} = <b>${money(n * unit)}</b>`
         : "لسه ما اخترتش أي مادة"}</div>
       <div style="height:14px"></div>
       <button class="btn" id="subjectsNext" ${n ? "" : "disabled"}>كمّل التسجيل ←</button>`;
     bindBack("notesType");
     screenEl.querySelectorAll("[data-subject]").forEach(btn => btn.onclick = () => {
       clearErr();
-      const s = btn.dataset.subject;
-      state.subjects = state.subjects.includes(s)
-        ? state.subjects.filter(x => x !== s)
-        : list.filter(x => x === s || state.subjects.includes(x));
+      const entry = both ? `${btn.dataset.subject} (${btn.dataset.type})` : btn.dataset.subject;
+      if (state.subjects.includes(entry)){
+        state.subjects = state.subjects.filter(x => x !== entry);
+      } else if (both){
+        const ordered = list.flatMap(s => [`${s} (مقالي)`, `${s} (إلكتروني)`]);
+        state.subjects = ordered.filter(x => x === entry || state.subjects.includes(x));
+      } else {
+        state.subjects = list.filter(x => x === entry || state.subjects.includes(x));
+      }
       draw();
     });
     $("#subjectsNext").onclick = () => {

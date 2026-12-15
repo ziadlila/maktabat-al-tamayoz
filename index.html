@@ -80,6 +80,7 @@
   .choice:hover{border-color:var(--gold)}
   .choice.sel{border-color:var(--gold); background:#fdf3d8}
   .choice .sub{display:block; margin-top:4px; font-size:.88rem; font-weight:800; color:var(--gold2)}
+  .choice .desc{display:block; margin-top:6px; font-size:.85rem; font-weight:600; line-height:1.7; color:var(--muted)}
   .choice .emoji{font-size:1.7rem; display:block; margin-bottom:6px}
   label.f{display:block; margin:16px 0 7px; font-weight:700; font-size:.97rem}
   .form-sec{margin:26px 0 4px; padding-top:20px; border-top:1px solid var(--line);
@@ -297,7 +298,7 @@ function drawSteps(){
 
 function choices(items, onclick, cols){
   return `<div class="grid ${cols === 1 ? "one" : cols === 3 ? "three" : ""}">` + items.map((it, i) =>
-    `<button class="choice" data-i="${i}">${it.emoji ? `<span class="emoji">${it.emoji}</span>` : ""}${esc(it.label)}${it.sub ? `<span class="sub">${esc(it.sub)}</span>` : ""}</button>`
+    `<button class="choice" data-i="${i}">${it.emoji ? `<span class="emoji">${it.emoji}</span>` : ""}${esc(it.label)}${it.desc ? `<span class="desc">${esc(it.desc)}</span>` : ""}${it.sub ? `<span class="sub">${esc(it.sub)}</span>` : ""}</button>`
   ).join("") + `</div>`;
 }
 function bindChoices(items, onclick){
@@ -341,8 +342,8 @@ function render(){
   }
   else if (state.step === "notesType"){
     const items = [
-      { label:"مقالي", value:"مقالي", emoji:"✍️" },
-      { label:"إلكتروني", value:"إلكتروني", emoji:"💻" }
+      { label:"مقالي", value:"مقالي", emoji:"✍️", desc:"تلخيص للكتاب والشرح" },
+      { label:"إلكتروني", value:"إلكتروني", emoji:"💻", desc:"الأسئلة زي نظام الامتحانات: صح وغلط واختيار من متعدد" }
     ];
     screenEl.innerHTML = `${backBtn(3)}<h2>المذكرات مقالي ولا إلكتروني؟</h2>
       <p class="hint">المذكرات بتنقسم لجزئين، اختار اللي محتاجه</p>${choices(items)}`;

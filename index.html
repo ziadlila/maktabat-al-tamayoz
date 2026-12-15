@@ -81,6 +81,24 @@
   .choice.sel{border-color:var(--gold); background:#fdf3d8}
   .choice .sub{display:block; margin-top:4px; font-size:.88rem; font-weight:800; color:var(--gold2)}
   .choice .desc{display:block; margin-top:6px; font-size:.85rem; font-weight:600; line-height:1.7; color:var(--muted)}
+  .subjects{display:flex; flex-direction:column; gap:10px}
+  .subject{appearance:none; width:100%; display:flex; align-items:center; gap:12px;
+    border:1.5px solid #e3d9c4; background:var(--card2); color:var(--text);
+    border-radius:16px; padding:13px 14px; cursor:pointer; font-family:inherit;
+    font-size:1rem; font-weight:700; text-align:right; line-height:1.6;
+    transition:border-color .15s, background .15s}
+  .subject .sname{flex:1}
+  .subject .sprice{color:var(--gold2); font-weight:800; font-size:.9rem; white-space:nowrap}
+  .subject .switch{flex:none; width:52px; height:30px; border-radius:99px; background:#1c1c1e;
+    position:relative; transition:background .18s}
+  .subject .switch::after{content:""; position:absolute; top:3px; inset-inline-start:3px;
+    width:24px; height:24px; border-radius:50%; background:#fff; transition:transform .18s}
+  .subject.on{border-color:#1e9e4a; background:#e8f8ee}
+  .subject.on .switch{background:#1e9e4a}
+  .subject.on .switch::after{transform:translateX(-22px)}
+  .subjects-total{margin-top:16px; background:#fbf6ea; border:1px solid var(--line);
+    border-radius:14px; padding:13px 16px; font-size:1rem; font-weight:700; line-height:1.9; text-align:center}
+  .subjects-total b{color:#1e9e4a; font-size:1.15rem}
   .choice .emoji{font-size:1.7rem; display:block; margin-bottom:6px}
   label.f{display:block; margin:16px 0 7px; font-weight:700; font-size:.97rem}
   .form-sec{margin:26px 0 4px; padding-top:20px; border-top:1px solid var(--line);
@@ -260,9 +278,54 @@ const PRODUCTS = [
 ];
 const YEARS = ["الفرقة الأولى","الفرقة الثانية","الفرقة الثالثة","الفرقة الرابعة"];
 
+/* مواد المذكرات لكل فرقة وقسم (من قوائم أسعار مكتبة التميز) —
+   الطالب يفعّل المواد اللي عايزها، وكل مادة بسعر المذكرات من لوحة التحكم.
+   الفرق والأقسام اللي لسه مالهمش قائمة مواد بيكملوا بالطريقة العادية. */
+const SUBJECTS = {
+  "الفرقة الأولى|إعداد معلم الحاسب الآلي لذوي الإعاقة": [
+    "التأهيل الشامل", "الذكاء الرقمي", "مناهج ذوي الإعاقة",
+    "تطبيقات تكنولوجية معاصرة", "كفايات معلم الحاسب الآلي",
+    "مدخل تربية خاصة", "مدخل علوم تربوية", "مقدمة في علوم الحاسب"
+  ],
+  "الفرقة الأولى|تكنولوجيا التعليم": [
+    "التأهيل الشامل لذوي الإعاقة", "المناهج الدراسية وتنظيماتها",
+    "تكنولوجيا الاتصال التعليمي", "مدخل إلى التربية الخاصة",
+    "مدخل إلى العلوم التربوية", "التعلم في العصر الرقمي",
+    "مقدمة في علوم الحاسب", "مدخل إلى تكنولوجيا التعليم والتعلم",
+    "القضايا المجتمعية"
+  ],
+  "الفرقة الأولى|معلم الفصل والتعليم المجتمعي": [
+    "قضايا مجتمعية", "مناهج دراسية", "مدخل علوم تربوية",
+    "أساسيات رياضيات", "مبادئ فيزياء", "أنشطة موسيقية",
+    "المدرسة صديقة الطفل", "مهارات القراءة والكتابة"
+  ],
+  "الفرقة الأولى|الإعلام التربوي": [
+    "قضايا مجتمعية", "مناهج دراسية", "مدخل علوم تربوية",
+    "فن الإلقاء", "مدخل علوم صحافة", "مدخل إذاعة وتلفزيون",
+    "مدخل علاقات عامة", "مدخل علوم مسرح", "نشأة وسائل الإعلام"
+  ],
+  "الفرقة الثالثة|الإعلام التربوي": [
+    "الإعلام المدرسي", "إنجليزي", "طرق واستراتيجيات التدريس",
+    "التصوير الإعلامي", "التحرير الصحفي", "أصول اجتماعية",
+    "أصول ثقافية", "تكنولوجيا", "الإخراج الإذاعي"
+  ],
+  "الفرقة الثالثة|معلم الفصل والتعليم المجتمعي": [
+    "أصول اجتماعية", "أصول ثقافية", "تنمية المفاهيم", "جغرافيا",
+    "طرق واستراتيجيات تدريس", "تكنولوجيا", "بيولوجي",
+    "فلسفة وأهداف", "إنجليزي"
+  ]
+};
+const subjectsFor = () => SUBJECTS[`${state.year}|${state.department}`] || null;
+const subjectPrice = () => Number(state.prices.notes) || 0;
+const orderPrice = () =>
+  state.product === "notes" && state.subjects.length
+    ? state.subjects.length * subjectPrice()
+    : Number(state.prices[state.product]) || 0;
+
 const state = {
   step: 1,            // طالب بس: 1 الفرقة، 2 القسم، 3 المنتج، 4 البيانات، 5 تم
   type: "طالب", year: null, department: null, product: null, noteType: null,
+  subjects: [],       // المواد المفعّلة في المذكرات
   prices: { ...CFG.defaultPrices },
   announcement: "",
   registrationOpen: true,
@@ -289,7 +352,7 @@ function showErr(msg){ errBox.textContent = msg; errBox.classList.add("show"); }
 function clearErr(){ errBox.classList.remove("show"); }
 
 function stepCount(){ return 4; }
-function stepIndex(){ return {1:0, 2:1, 3:2, notesType:2, 4:3, 5:3}[state.step] ?? 0; }
+function stepIndex(){ return {1:0, 2:1, 3:2, notesType:2, subjects:2, 4:3, 5:3}[state.step] ?? 0; }
 function drawSteps(){
   const n = stepCount(), i = stepIndex();
   $("#stepsBar").innerHTML = Array.from({length:n}, (_,k) =>
@@ -320,25 +383,27 @@ function render(){
     const items = YEARS.map(y => ({ label:y, value:y }));
     screenEl.innerHTML = `<h2>أهلًا بيك في مكتبة التميز 👋</h2>
       <p class="hint">إنت في فرقة كام؟ اختار الفرقة الدراسية</p>${choices(items)}`;
-    bindChoices(items, it => { state.year = it.value; state.step = 2; render(); });
+    bindChoices(items, it => { state.year = it.value; state.subjects = []; state.step = 2; render(); });
   }
   else if (state.step === 2){
     const items = CFG.departments.map(d => ({ label:d, value:d }));
     screenEl.innerHTML = `${backBtn(1)}<h2>قسمك إيه؟</h2>
       <p class="hint">أقسام كلية التربية النوعية</p>${choices(items, null, 3)}`;
     bindBack(1);
-    bindChoices(items, it => { state.department = it.value; state.step = 3; render(); });
+    bindChoices(items, it => { state.department = it.value; state.subjects = []; state.step = 3; render(); });
   }
   else if (state.step === 3){
     const items = PRODUCTS
       .filter(p => state.productMeta[p.id]?.visible !== false)
       .filter(p => !p.years || p.years.includes(state.year))
       .map(p => ({ ...p, label: state.productMeta[p.id]?.label || p.label,
-                   value:p.id, sub: money(state.prices[p.id]) }));
+                   value:p.id,
+                   sub: p.id === "notes" && subjectsFor()
+                     ? `المادة بـ${money(state.prices[p.id])}` : money(state.prices[p.id]) }));
     screenEl.innerHTML = `${backBtn(2)}<h2>عايز تحجز إيه؟</h2>
       <p class="hint">اختار اللي محتاجه وهيظهرلك السعر</p>${choices(items)}`;
     bindBack(2);
-    bindChoices(items, it => { state.product = it.value; state.noteType = null; state.step = it.value === "notes" ? "notesType" : 4; render(); });
+    bindChoices(items, it => { state.product = it.value; state.noteType = null; state.subjects = []; state.step = it.value === "notes" ? "notesType" : 4; render(); });
   }
   else if (state.step === "notesType"){
     const items = [
@@ -348,8 +413,13 @@ function render(){
     screenEl.innerHTML = `${backBtn(3)}<h2>المذكرات مقالي ولا إلكتروني؟</h2>
       <p class="hint">المذكرات بتنقسم لجزئين، اختار اللي محتاجه</p>${choices(items)}`;
     bindBack(3);
-    bindChoices(items, it => { state.noteType = it.value; state.step = 4; render(); });
+    bindChoices(items, it => {
+      state.noteType = it.value;
+      state.step = subjectsFor() ? "subjects" : 4;
+      render();
+    });
   }
+  else if (state.step === "subjects"){ renderSubjects(); }
   else if (state.step === 4){ renderForm(); }
   else if (state.step === 5){
     screenEl.innerHTML = `<div class="done">
@@ -358,11 +428,50 @@ function render(){
       <p class="hint">بياناتك وسكرين التحويل وصلوا لمكتبة التميز، وهنراجع التحويل ونأكدلك الحجز.</p>
       <button class="btn ghost" id="againBtn">تسجيل جديد</button></div>`;
     $("#againBtn").onclick = () => {
-      Object.assign(state, { step:1, type:"طالب", year:null, department:null, product:null, noteType:null, screenshot:null });
+      Object.assign(state, { step:1, type:"طالب", year:null, department:null, product:null, noteType:null, subjects:[], screenshot:null });
       render();
     };
   }
   // من غير أي سكرول: الصفحة تفضل ثابتة مكانها والخطوة تتغير في نفس المكان
+}
+
+/* خطوة اختيار مواد المذكرات: كل مادة بزر تشغيل/إيقاف،
+   المفعّلة خضراء والمقفولة سوداء، والإجمالي بيتحسب تحت على طول */
+function renderSubjects(){
+  const list = subjectsFor() || [];
+  const unit = subjectPrice();
+  const draw = () => {
+    const n = state.subjects.length;
+    screenEl.innerHTML = `${backBtn("notesType")}
+      <h2>اختار مواد المذكرات ${esc(state.noteType)}</h2>
+      <p class="hint">فعّل المواد اللي عايزها بس، كل مادة بـ${money(unit)}، واضغط تاني عشان تقفلها</p>
+      <div class="subjects">${list.map(s => `
+        <button type="button" class="subject ${state.subjects.includes(s) ? "on" : ""}" data-subject="${esc(s)}" aria-pressed="${state.subjects.includes(s)}">
+          <span class="sname">${esc(s)}</span>
+          <span class="sprice">${money(unit)}</span>
+          <span class="switch"></span>
+        </button>`).join("")}
+      </div>
+      <div class="subjects-total">${n
+        ? `اخترت <b>${n.toLocaleString("ar-EG")}</b> ${n === 1 ? "مادة" : "مواد"} × ${money(unit)} = <b>${money(n * unit)}</b>`
+        : "لسه ما اخترتش أي مادة"}</div>
+      <div style="height:14px"></div>
+      <button class="btn" id="subjectsNext" ${n ? "" : "disabled"}>كمّل التسجيل ←</button>`;
+    bindBack("notesType");
+    screenEl.querySelectorAll("[data-subject]").forEach(btn => btn.onclick = () => {
+      clearErr();
+      const s = btn.dataset.subject;
+      state.subjects = state.subjects.includes(s)
+        ? state.subjects.filter(x => x !== s)
+        : list.filter(x => x === s || state.subjects.includes(x));
+      draw();
+    });
+    $("#subjectsNext").onclick = () => {
+      if (!state.subjects.length) return showErr("فعّل مادة واحدة على الأقل عشان تكمل.");
+      clearErr(); state.step = 4; render();
+    };
+  };
+  draw();
 }
 
 function productLabel(){
@@ -372,10 +481,13 @@ function productLabel(){
 }
 
 function renderForm(){
-  const price = state.prices[state.product];
+  const price = orderPrice();
   const summary = [
     `${esc(state.year)} — قسم ${esc(state.department)}`,
-    `<b>${esc(productLabel())}</b> — ${money(price)}`
+    `<b>${esc(productLabel())}</b> — ${money(price)}`,
+    ...(state.subjects.length
+      ? [`المواد (${state.subjects.length.toLocaleString("ar-EG")}): ${state.subjects.map(esc).join("، ")}`]
+      : [])
   ].join("<br>");
   const payOptions = CFG.transferNumbers.map((t, i) => `
     <div style="margin-top:${i ? 12 : 0}px">
@@ -385,7 +497,7 @@ function renderForm(){
     </div>`).join("");
 
   screenEl.innerHTML = `
-    ${backBtn(state.product === "notes" ? "notesType" : 3)}
+    ${backBtn(state.product === "notes" ? (subjectsFor() ? "subjects" : "notesType") : 3)}
     <h2>آخر خطوة: بياناتك والتحويل</h2>
     <p class="hint">حوّل المبلغ على أي رقم كاش من دول (مش إنستاباي)، وبعدين املا البيانات وارفع سكرين التحويل</p>
     <div class="summary">${summary}</div>
@@ -419,7 +531,7 @@ function renderForm(){
 
     <div style="height:18px"></div>
     <button class="btn" id="submitBtn">تأكيد التسجيل ✅</button>`;
-  bindBack(state.product === "notes" ? "notesType" : 3);
+  bindBack(state.product === "notes" ? (subjectsFor() ? "subjects" : "notesType") : 3);
 
   screenEl.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
     try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "اتنسخ ✓"; }
@@ -520,7 +632,7 @@ async function submitOrder(){
 
   const btn = $("#submitBtn");
   btn.disabled = true; btn.textContent = "بنراجع سكرين التحويل…";
-  const shotOk = await verifyScreenshot(state.screenshot, operationNumber, transferTo, state.prices[state.product]);
+  const shotOk = await verifyScreenshot(state.screenshot, operationNumber, transferTo, orderPrice());
   if (!shotOk){
     btn.disabled = false; btn.textContent = "تأكيد التسجيل ✅";
     return showErr("السكرين ده مش باين فيه رقم العملية ولا مبلغ التحويل. ارفع سكرين رسالة التحويل نفسها ويكون رقم العملية والمبلغ ظاهرين فيها بوضوح.");
@@ -529,7 +641,8 @@ async function submitOrder(){
   const order = {
     type: state.type, year: state.year, department: state.department,
     product: state.product, noteType: state.noteType, productLabel: productLabel(),
-    price: Number(state.prices[state.product]) || 0,
+    subjects: [...state.subjects],
+    price: orderPrice(),
     fullName, phone, transferTo, operationNumber,
     screenshot: state.screenshot, status: "جديد"
   };
@@ -914,13 +1027,14 @@ async function showAdmin(){
   const draw = () => {
     const q = ($("#orderSearch").value || "").trim();
     const list = orders.filter(o => !q ||
-      [o.fullName, o.operationNumber, o.department, o.productLabel, o.phone]
+      [o.fullName, o.operationNumber, o.department, o.productLabel, o.phone, ...(o.subjects || [])]
         .join(" ").includes(q));
     $("#ordersList").innerHTML = list.length ? list.map(o => `
       <div class="order ${o.status === "جديد" ? "new" : ""}">
         <div class="row"><b>${esc(o.fullName)}</b><span class="status">${esc(o.status)}</span></div>
         ${esc(o.year || "")} — قسم ${esc(o.department || "")}<br>
         <b>${esc(o.productLabel)}</b> — ${money(o.price)}<br>
+        ${Array.isArray(o.subjects) && o.subjects.length ? `📚 المواد (${o.subjects.length.toLocaleString("ar-EG")}): ${o.subjects.map(esc).join("، ")}<br>` : ""}
         📱 ${esc(o.phone)}<br>
         💸 حوّل على: ${esc(o.transferTo)}<br>
         🧾 رقم العملية: <b>${esc(o.operationNumber)}</b><br>

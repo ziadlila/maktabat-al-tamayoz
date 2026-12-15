@@ -50,6 +50,9 @@ export default {
         ? `🎓 ${o.year || ""} — قسم ${o.department || ""}`
         : "🛍️ عميل",
       `📦 الطلب: ${o.productLabel}${o.price ? ` — ${o.price} جنيه` : ""}`,
+      ...(Array.isArray(o.subjects) && o.subjects.length
+        ? [`📚 المواد (${o.subjects.length}): ${o.subjects.map(s => String(s).slice(0, 60)).join("، ")}`]
+        : []),
       `📱 الموبايل: ${o.phone}`,
       `💸 حوّل على: ${o.transferTo}`,
       `🧾 رقم العملية: ${o.operationNumber}`,

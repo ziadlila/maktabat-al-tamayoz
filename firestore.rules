@@ -18,7 +18,7 @@ service cloud.firestore {
     // التسجيلات: أي زائر يسجّل ببيانات سليمة الشكل، والأدمن بس يشوف ويعدّل
     match /orders/{orderId} {
       allow create: if
-        request.resource.data.keys().hasOnly(['type','year','department','product','noteType','productLabel','price','fullName','phone','transferTo','operationNumber','screenshot','status','createdAt'])
+        request.resource.data.keys().hasOnly(['type','year','department','product','noteType','subjects','productLabel','price','fullName','phone','transferTo','operationNumber','screenshot','status','createdAt'])
         && request.resource.data.type == 'طالب'
         && request.resource.data.year in ['الفرقة الأولى','الفرقة الثانية','الفرقة الثالثة','الفرقة الرابعة']
         && request.resource.data.department is string
@@ -27,6 +27,8 @@ service cloud.firestore {
         && request.resource.data.product in ['notes', 'books', 'graduation', 'prep']
         && (request.resource.data.noteType == null
             || request.resource.data.noteType in ['مقالي','إلكتروني'])
+        && request.resource.data.subjects is list
+        && request.resource.data.subjects.size() <= 20
         && request.resource.data.productLabel is string
         && request.resource.data.productLabel.size() <= 60
         && request.resource.data.price is number

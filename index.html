@@ -268,6 +268,12 @@
   .fb-top .fb-circle{width:32px;height:32px;background:#fff;animation:fbWiggle 2.2s ease-in-out infinite}
   .fb-top .fb-circle svg{width:19px;height:19px;fill:#1877f2}
   @keyframes fbWiggle{0%,100%{transform:rotate(0)}8%{transform:rotate(-14deg)}16%{transform:rotate(12deg)}24%{transform:rotate(-8deg)}32%{transform:rotate(0)}}
+
+  .visitors-counter{display:inline-block;background:rgba(255,255,255,.92);border:1.5px solid var(--gold);
+    color:var(--gold2);font-weight:800;border-radius:99px;padding:8px 20px;margin-bottom:14px;
+    box-shadow:0 8px 20px rgba(138,100,8,.16)}
+  .visitors-counter b{font-size:1.1rem;color:#1d4e89}
+  .copyright{line-height:2}
 </style>
 </head>
 <body>
@@ -319,8 +325,10 @@
   <section id="admin" class="card hidden"></section>
 
   <footer>
-    مكتبة التميز © <span id="year"></span> — التميز دايمًا معاك ✨<br>
-    تصميم وإعداد البشمهندس Ziad Zizo<br>
+    <div class="visitors-counter" id="visitorsCounter">👀 زوّار مكتبة التميز: <b id="visitorsCount">…</b></div>
+    <div class="copyright">© <span id="year"></span> مكتبة التميز — جميع الحقوق محفوظة<br>
+    حقوق الطبع والنشر محفوظة لمكتبة التميز، ولا يجوز نسخ أو إعادة نشر أي محتوى دون إذن مسبق.<br>
+    تصميم وإعداد البشمهندس Ziad Zizo — التميز دايمًا معاك ✨</div>
   </footer>
 </div>
 
@@ -1229,15 +1237,20 @@ function hideAdmin(){
   render();
 }
 
-/* ---- عدّاد الزوار (يظهر للأدمن بس في لوحة التحكم) ---- */
+/* ---- عدّاد الزوار: كل مستخدم يتحسب مرة واحدة بس، ويظهر تحت خالص ---- */
 async function countVisit(){
   try {
-    if (sessionStorage.getItem("tamayoz_counted")) return;
-    sessionStorage.setItem("tamayoz_counted", "1");
     const f = await initFirebase();
     if (!f) return;
-    await f.fs.setDoc(f.fs.doc(f.db, "stats", "visits"),
-      { count: f.fs.increment(1) }, { merge: true });
+    const ref = f.fs.doc(f.db, "stats", "visits");
+    f.fs.onSnapshot(ref, snap => {
+      const el = document.getElementById("visitorsCount");
+      if (el && snap.exists())
+        el.textContent = Number(snap.data().count || 0).toLocaleString("ar-EG");
+    }, err => console.warn("عدّاد الزوار", err));
+    if (localStorage.getItem("tamayoz_unique_visitor")) return;
+    localStorage.setItem("tamayoz_unique_visitor", "1");
+    await f.fs.setDoc(ref, { count: f.fs.increment(1) }, { merge: true });
   } catch (e) { console.warn("عدّاد الزوار", e); }
 }
 

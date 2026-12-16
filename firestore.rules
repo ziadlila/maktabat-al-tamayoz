@@ -15,9 +15,9 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // عدّاد الزوار: الزائر يزوّد العدد بواحد بس، والأدمن بس يقراه
+    // عدّاد الزوار: الكل يشوف العدد تحت الموقع، والزائر يزوّده بواحد بس
     match /stats/visits {
-      allow read: if isAdmin();
+      allow read: if true;
       allow create: if request.resource.data.keys().hasOnly(['count'])
         && request.resource.data.count == 1;
       allow update: if request.resource.data.keys().hasOnly(['count'])

@@ -943,6 +943,7 @@ async function showAdmin(){
     <div class="admin-head">
       <h2 style="margin:0">📋 لوحة إدارة مكتبة التميز</h2>
       <span class="badge ${f ? "" : "demo"}">${f ? "متصل بـ Firebase" : "وضع تجريبي — بيانات على الجهاز ده بس"}</span>
+      <span class="badge" id="visitsBadge">👀 الزوار: …</span>
     </div>
     <p class="hint">أي تسجيل جديد هيوصلك هنا فورًا بصوت وتنبيه طول ما اللوحة مفتوحة. كل حاجة متقسمة أقسام واضحة، وأي تعديل في الأسعار أو القوائم بيظهر عند الطلاب لحظيًا بعد الحفظ.</p>
     <nav class="admin-nav">
@@ -1109,6 +1110,14 @@ async function showAdmin(){
     } catch (e) { console.error(e); toast("معرفناش نحفظ الإعدادات"); }
   };
 
+  // عدد الزوار — للأدمن بس
+  if (f){
+    f.fs.onSnapshot(f.fs.doc(f.db, "stats", "visits"), snap => {
+      const el = document.getElementById("visitsBadge");
+      if (el) el.textContent = "👀 الزوار: " + (snap.exists() ? (snap.data().count || 0).toLocaleString("ar-EG") : "٠");
+    }, () => {});
+  }
+
   // التسجيلات + تنبيه فوري
   let orders = [];
   const draw = () => {
@@ -1193,11 +1202,24 @@ function hideAdmin(){
   render();
 }
 
+/* ---- عدّاد الزوار (يظهر للأدمن بس في لوحة التحكم) ---- */
+async function countVisit(){
+  try {
+    if (sessionStorage.getItem("tamayoz_counted")) return;
+    sessionStorage.setItem("tamayoz_counted", "1");
+    const f = await initFirebase();
+    if (!f) return;
+    await f.fs.setDoc(f.fs.doc(f.db, "stats", "visits"),
+      { count: f.fs.increment(1) }, { merge: true });
+  } catch (e) { console.warn("عدّاد الزوار", e); }
+}
+
 function route(){
   if (location.hash === "#admin") showAdmin();
   else { adminEl.classList.add("hidden"); $("#app").classList.remove("hidden"); }
 }
 window.addEventListener("hashchange", route);
+if (location.hash !== "#admin") countVisit();
 
 $("#year").textContent = new Date().getFullYear();
 

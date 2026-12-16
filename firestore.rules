@@ -15,6 +15,16 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // عدّاد الزوار: الزائر يزوّد العدد بواحد بس، والأدمن بس يقراه
+    match /stats/visits {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == 1;
+      allow update: if request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == resource.data.count + 1;
+      allow delete: if false;
+    }
+
     // التسجيلات: أي زائر يسجّل ببيانات سليمة الشكل، والأدمن بس يشوف ويعدّل
     match /orders/{orderId} {
       allow create: if

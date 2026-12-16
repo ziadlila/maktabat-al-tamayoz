@@ -220,6 +220,45 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes splashPop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
   @keyframes splashUp{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+  /* لمسات حركية خفيفة مستوحاة من UI Moments — CSS بس، من غير مكتبات */
+  #screen > *{animation:screenIn .38s cubic-bezier(.22,1,.36,1) both}
+  @keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .grid .choice{animation:choiceIn .45s cubic-bezier(.34,1.56,.64,1) both}
+  .grid .choice:nth-child(2){animation-delay:.05s}.grid .choice:nth-child(3){animation-delay:.1s}
+  .grid .choice:nth-child(4){animation-delay:.15s}.grid .choice:nth-child(5){animation-delay:.2s}
+  .grid .choice:nth-child(6){animation-delay:.25s}.grid .choice:nth-child(n+7){animation-delay:.3s}
+  @keyframes choiceIn{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+  .choice{transition:transform .16s cubic-bezier(.34,1.56,.64,1),border-color .15s,background .15s,box-shadow .2s}
+  .choice:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(138,100,8,.14)}
+  .choice:active{transform:scale(.95)}
+  .choice.sel{box-shadow:0 0 0 3px rgba(199,154,46,.35),0 10px 22px rgba(138,100,8,.16)}
+  .steps span{transition:background .45s ease}
+  .steps span.on{background:linear-gradient(90deg,var(--gold),#e8c15a)}
+  .subject{transition:border-color .2s,background .2s,transform .16s cubic-bezier(.34,1.56,.64,1)}
+  .subject:active{transform:scale(.985)}
+  .subject .switch{transition:background .25s ease}
+  .subject .switch::after{transition:transform .32s cubic-bezier(.34,1.8,.64,1);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .type-pill{transition:background .2s,transform .16s cubic-bezier(.34,1.56,.64,1)}
+  .type-pill:active{transform:scale(.92)}
+  .type-pill.on{box-shadow:0 4px 12px rgba(30,158,74,.4)}
+  .install-btn{animation:installPulse 2.4s ease-in-out infinite}
+  @keyframes installPulse{0%,100%{box-shadow:0 0 0 0 rgba(199,154,46,.45)}50%{box-shadow:0 0 0 10px rgba(199,154,46,0)}}
+  .btn{transition:transform .16s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,opacity .2s}
+  .btn:not(:disabled):hover{transform:translateY(-1px)}
+  .btn:not(:disabled):active{transform:scale(.97)}
+  input,select,textarea{transition:border-color .2s,box-shadow .2s}
+  input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(199,154,46,.22)}
+  .announce.show{animation:screenIn .4s cubic-bezier(.22,1,.36,1) both}
+  .err.show{animation:errShake .4s ease both}
+  @keyframes errShake{0%,100%{transform:none}25%{transform:translateX(5px)}55%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+  .success-emoji,.done-icon{animation:successPop .6s cubic-bezier(.34,1.8,.64,1) both}
+  @keyframes successPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+  .toast{animation:screenIn .35s cubic-bezier(.22,1,.36,1) both}
+  .avatar,.owner-thumb{animation:choiceIn .6s cubic-bezier(.34,1.56,.64,1) both}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  }
 </style>
 </head>
 <body>

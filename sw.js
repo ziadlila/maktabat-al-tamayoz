@@ -1,6 +1,6 @@
 // مكتبة التميز — Service Worker لتثبيت التطبيق على الموبايل
 // الصفحة من الشبكة أولًا عشان التحديث يوصل فورًا، والصور من الكاش عشان السرعة.
-const CACHE = "tamayoz-v37";
+const CACHE = "tamayoz-v38";
 const CORE = [
   "./",
   "./index.html",

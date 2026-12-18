@@ -1,6 +1,6 @@
 // ZIZO — Service Worker لتثبيت التطبيق على الموبايل
 // الصفحة من الشبكة أولًا عشان التحديث يوصل فورًا، والصور من الكاش عشان السرعة.
-const CACHE = "zizo-v42";
+const CACHE = "zizo-v43";
 const CORE = [
   "./",
   "./index.html",

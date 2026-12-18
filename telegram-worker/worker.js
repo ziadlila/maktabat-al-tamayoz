@@ -1,5 +1,5 @@
 // ============================================================
-// مكتبة التميز — وسيط تنبيهات تيليجرام (Cloudflare Worker مجاني)
+// ZIZO — وسيط تنبيهات تيليجرام (Cloudflare Worker مجاني)
 // بيستقبل التسجيل من الموقع ويبعته لزياد على تيليجرام مع سكرين التحويل.
 //
 // الأسرار المطلوبة في إعدادات الـ Worker (Settings > Variables and Secrets):
@@ -47,7 +47,7 @@ export default {
       return json({ ok: false, error: "Screenshot too large" }, 413);
 
     const lines = [
-      "🔔 تسجيل جديد — مكتبة التميز",
+      "🔔 تسجيل جديد — ZIZO",
       "",
       `👤 الاسم: ${o.fullName}`,
       o.type === "طالب"

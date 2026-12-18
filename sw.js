@@ -1,11 +1,11 @@
-// مكتبة التميز — Service Worker لتثبيت التطبيق على الموبايل
+// ZIZO — Service Worker لتثبيت التطبيق على الموبايل
 // الصفحة من الشبكة أولًا عشان التحديث يوصل فورًا، والصور من الكاش عشان السرعة.
-const CACHE = "tamayoz-v40";
+const CACHE = "zizo-v41";
 const CORE = [
   "./",
   "./index.html",
   "./firebase-config.js",
-  "./assets/icon-v2.svg",
+  "./assets/icon-zizo.svg?v=41",
   "./manifest.webmanifest"
 ];
 

@@ -339,12 +339,6 @@ const PRODUCTS = [
 ];
 const YEARS = ["الفرقة الأولى","الفرقة الثانية","الفرقة الثالثة","الفرقة الرابعة"];
 
-  state.product === "notes" && state.subjects.length
-    ? state.subjects.length * subjectPrice()
-    : state.product === "notes" && state.noteType === "مقالي وإلكتروني معًا"
-      ? 2 * subjectPrice()
-      : Number(state.prices[state.product]) || 0;
-
 const state = {
   step: 1,            // طالب بس: 1 الفرقة، 2 القسم، 3 المنتج، 4 البيانات، 5 تم
   type: "طالب", year: null, department: null, product: null, noteType: null,

@@ -459,7 +459,7 @@ function renderForm(){
 
     <div class="voice-box">
       <button type="button" class="btn voice-btn" id="voiceBtn">🎙️ اتكلم وسجّل بصوتك</button>
-      <p class="voice-example">مثال لما تقوله: «الاسم أحمد محمد علي، الرقم 01012345678، الملاحظات مذكرات أسئلة وشرح، الاستلام يوم الخميس، المدفوع خمسين، المتبقي عشرين» — ولو خالص قول: «المتبقي خالص»</p>
+      <p class="voice-example">قولها طبيعي على طول: «أحمد محمد علي 01012345678 مذكرات أسئلة وشرح يوم الخميس دفع خمسين باقي عشرين» — ولو خالص قول «خالص» في الآخر</p>
       <p class="voice-status" id="voiceStatus" role="status"></p>
       <div class="voice-text" id="voiceText" aria-live="polite"></div>
     </div>
@@ -551,54 +551,134 @@ function cleanSeg(t){
 function parseVoiceText(raw){
   const text = normalizeDigits(raw).replace(/\s+/g," ").trim();
   if (!text) return;
-  // [الخانة, العلامة, هل العلامة نفسها جزء من القيمة؟]
-  const markers = [
-    ["name",    /(?:الاسم|اسم الطالب|اسم الطالبة|اسمه|اسمها)(?=[\s:،,]|$)/g, false],
-    ["phone",   /(?:رقم التليفون|رقم الموبايل|رقم الهاتف|الرقم|التليفون|الموبايل|رقمه|رقمها)(?=[\s:،,]|$)/g, false],
-    ["notes",   /(?:الملاحظات|ملاحظات|ملحوظة|ملاحظة|المطلوب)(?=[\s:،,]|$)/g, false],
-    ["notes",   /(?:عايز|عاوز|محتاج|محتاجة)(?=[\s:،,]|$)/g, false],
-    ["notes",   /(?:المذكرات|مذكرات|الكتب|كتب|كتاب|دفاتر التحضير|حفلة التخرج)(?=[\s:،,]|$)/g, true],
-    ["delivery",/(?:معاد الاستلام|ميعاد الاستلام|موعد الاستلام|الاستلام|معاد التسليم|ميعاد التسليم|موعد التسليم|التسليم|المعاد|الميعاد)(?=[\s:،,]|$)/g, false],
-    ["paid",    /(?:المدفوع|دفع|دافع|دافعة)(?=[\s:،,]|$)/g, false],
-    ["remain",  /(?:المتبقي|المتبقى|باقي عليه|باقي عليها|الباقي عليه|الباقي|باقي)(?=[\s:،,]|$)/g, false],
-  ];
-  let hits = [];
-  for (const [key, re, keep] of markers){
-    let m; while ((m = re.exec(text))) hits.push({key, keep, start:m.index, end:m.index + m[0].length});
-  }
-  // الأطول أولًا عند التداخل (اسم الطالب قبل الطالب، معاد الاستلام قبل الاستلام)
-  hits.sort((a,b) => a.start - b.start || (b.end-b.start) - (a.end-a.start));
-  const kept = [];
-  for (const h of hits){
-    if (kept.length && h.start < kept[kept.length-1].end) continue;
-    kept.push(h);
-  }
-  hits = kept;
-  const seg = {};
-  hits.forEach((h,i) => {
-    const end = i + 1 < hits.length ? hits[i+1].start : text.length;
-    const val = cleanSeg(text.slice(h.keep ? h.start : h.end, end));
-    if (!val) return;
-    if (h.key === "notes" && seg.notes) seg.notes += " " + val;
-    else if (!seg[h.key]) seg[h.key] = val;
-  });
   const set = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+  const spans = []; // أجزاء اتسكنت خلاص وتتشال من أي خانة تانية
+  const addSpan = (start, end) => { if (end > start) spans.push({start, end}); };
 
-  if (seg.name) set("fullName", seg.name.replace(/[0-9]+/g,"").trim());
-  const phone = extractPhone(seg.phone || "") || extractPhone(text);
+  /* الرقم: 11 رقم بيبدأ 01، ممكن مقطع بمسافات أو منطوق رقم رقم */
+  let phone = "", phoneSpan = null;
+  {
+    const toks = [...text.matchAll(/\S+/g)].map(m => ({w:m[0], start:m.index, end:m.index + m[0].length}));
+    const digitsOf = w => {
+      const clean = w.replace(/[،,.]/g,"");
+      if (/^[0-9]+$/.test(clean)) return clean;
+      return SPOKEN_DIGITS[clean] || "";
+    };
+    outer:
+    for (let i = 0; i < toks.length; i++){
+      let acc = "";
+      for (let j = i; j < toks.length; j++){
+        const d = digitsOf(toks[j].w);
+        if (!d) break;
+        acc += d;
+        if (acc.length === 11 && acc.startsWith("01")){
+          phone = acc; phoneSpan = {start:toks[i].start, end:toks[j].end}; break outer;
+        }
+        if (acc.length > 11) break;
+      }
+    }
+    if (phoneSpan) addSpan(phoneSpan.start, phoneSpan.end);
+  }
+
+  /* المدفوع والمتبقي وخالص: العلامة والمبلغ اللي بعدها يتشالوا من الباقي */
+  const amountAfter = (from) => {
+    const toks = [...text.slice(from).matchAll(/\S+/g)];
+    const taken = []; let end = from;
+    for (const t of toks){
+      const clean = t[0].replace(/[،,.]/g,"").replace(/^و(?=.)/,"");
+      if (/^[0-9]+$/.test(clean) || clean in SPOKEN_AMOUNTS || /^(جنيه|جنيها|جنية|خالص|خلص)$/.test(clean) || t[0] === "و"){
+        taken.push(clean); end = from + t.index + t[0].length;
+      } else break;
+    }
+    if (!taken.length) return {value:"", end:from};
+    return {value: extractAmount(taken.join(" ")), end};
+  };
+  let paidVal = "", remainVal = "";
+  const paidM = text.match(/(?:المدفوع|دفع|دافع|دافعة)(?=[\s:،,]|$)/);
+  if (paidM){
+    const a = amountAfter(paidM.index + paidM[0].length);
+    paidVal = a.value; addSpan(paidM.index, Math.max(a.end, paidM.index + paidM[0].length));
+  }
+  const remainM = text.match(/(?:المتبقي|المتبقى|باقي عليه|باقي عليها|الباقي عليه|الباقي|باقي)(?=[\s:،,]|$)/);
+  if (remainM){
+    const a = amountAfter(remainM.index + remainM[0].length);
+    remainVal = a.value; addSpan(remainM.index, Math.max(a.end, remainM.index + remainM[0].length));
+  }
+  if (!remainVal){
+    const kh = text.match(/(?:^|[\s،,])(خالص|خلص|مدفوع كله|دفع كله|مفيش باقي|ما فيش باقي)(?=[\s،,.]|$)/);
+    if (kh){ remainVal = "خالص"; addSpan(kh.index, kh.index + kh[0].length); }
+  }
+
+  /* معاد الاستلام: اسم اليوم أو بكره/النهارده، مع «يوم» قبلها لو موجودة */
+  let deliveryVal = "";
+  const dayRe = /(يوم\s+)?(الحد|الأحد|الاحد|الاتنين|الاثنين|الإثنين|التلات|الثلاثاء|الاربع|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه|السبت|بكره|بكرة|غدًا|غدا|النهارده|النهاردة)(?=[\s،,.]|$)/;
+  const dayM = text.match(dayRe);
+  if (dayM){
+    deliveryVal = /^(بكره|بكرة|غدًا|غدا|النهارده|النهاردة)$/.test(dayM[2]) ? dayM[2] : "يوم " + dayM[2];
+    addSpan(dayM.index, dayM.index + dayM[0].length);
+  }
+
+  /* الكلمات المفتاحية لو قالها: تتشال هي نفسها، واللي بعدها يروح لخانتها */
+  const labels = [
+    ["name",    /(?:الاسم|اسم الطالب|اسم الطالبة|اسمه|اسمها)(?=[\s:،,]|$)/g],
+    ["phone",   /(?:رقم التليفون|رقم الموبايل|رقم الهاتف|الرقم|التليفون|الموبايل|رقمه|رقمها)(?=[\s:،,]|$)/g],
+    ["notes",   /(?:الملاحظات|ملاحظات|ملحوظة|ملاحظة|المطلوب)(?=[\s:،,]|$)/g],
+    ["delivery",/(?:معاد الاستلام|ميعاد الاستلام|موعد الاستلام|الاستلام|معاد التسليم|ميعاد التسليم|موعد التسليم|التسليم|المعاد|الميعاد)(?=[\s:،,]|$)/g],
+  ];
+  const labelHits = [];
+  for (const [key, re] of labels){
+    let m; while ((m = re.exec(text))) labelHits.push({key, start:m.index, end:m.index + m[0].length});
+  }
+  labelHits.sort((a,b) => a.start - b.start || (b.end-b.start) - (a.end-a.start));
+  const keptLabels = [];
+  for (const h of labelHits){
+    if (keptLabels.length && h.start < keptLabels[keptLabels.length-1].end) continue;
+    if (spans.some(s => h.start >= s.start && h.start < s.end)) continue;
+    keptLabels.push(h); addSpan(h.start, h.end);
+  }
+
+  /* الباقي بعد شيل كل اللي اتسكن: قطع مرتبة بمواضعها الأصلية */
+  spans.sort((a,b) => a.start - b.start);
+  const pieces = [];
+  let pos = 0;
+  for (const s of spans){
+    if (s.start > pos) pieces.push({start:pos, end:s.start, text:cleanSeg(text.slice(pos, s.start))});
+    pos = Math.max(pos, s.end);
+  }
+  if (pos < text.length) pieces.push({start:pos, end:text.length, text:cleanSeg(text.slice(pos))});
+  const labelBefore = (piece) => {
+    let best = null;
+    for (const h of keptLabels) if (h.end <= piece.start && (!best || h.end > best.end)) best = h;
+    // العلامة تخص القطعة اللي بعدها مباشرة بس، مش قطع بعد فواصل تانية
+    if (best && spans.some(s => s.start >= best.end && s.end <= piece.start && !keptLabels.some(h => h.start === s.start))) return null;
+    return best ? best.key : null;
+  };
+
+  let nameVal = "", notesVal = "";
+  for (const p of pieces){
+    if (!p.text || p.text.length < 2) continue;
+    const label = labelBefore(p);
+    const cleaned = cleanSeg(p.text.replace(/^(عايز|عاوز|محتاج|محتاجة)\s+/,""));
+    if (!cleaned) continue;
+    if (label === "name" && !nameVal){ nameVal = cleaned; continue; }
+    if (label === "delivery" && !deliveryVal){ deliveryVal = cleaned; continue; }
+    if (label === "notes"){ notesVal = notesVal ? notesVal + " " + cleaned : cleaned; continue; }
+    if (label === "phone") continue;
+    // كلام طبيعي من غير علامات: اللي قبل الرقم هو الاسم، واللي بعده مواد/كتب للملاحظات
+    if (phoneSpan && p.end <= phoneSpan.start && !nameVal){ nameVal = cleaned; continue; }
+    if (!phoneSpan && !nameVal && !notesVal && pieces.filter(x => x.text && x.text.length >= 2).length > 1){ nameVal = cleaned; continue; }
+    notesVal = notesVal ? notesVal + " " + cleaned : cleaned;
+  }
+  // لو الاسم اتاخد من قطعة فيها أرقام شيلها، والملاحظات من غير أي بقايا أرقام تليفون
+  nameVal = cleanSeg(nameVal.replace(/[0-9]+/g,""));
+  notesVal = cleanSeg(notesVal.replace(/(?:^|\s)01[0-9 ]{9,}(?=\s|$)/g," "));
+
+  if (nameVal) set("fullName", nameVal);
   if (phone) set("phone", phone);
-  if (seg.notes) set("notes", seg.notes.slice(0,600));
-  if (seg.delivery) set("delivery", /^(السبت|الأحد|الاحد|الاتنين|الاثنين|الثلاثاء|التلات|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه)(?=\s|$)/.test(seg.delivery) ? "يوم " + seg.delivery : seg.delivery);
-  if (seg.paid)   set("paid", extractAmount(seg.paid));
-  if (seg.remain) set("remain", extractAmount(seg.remain));
-  // «خالص» لوحدها في أي مكان تعني المتبقي خالص
-  if (!seg.remain && /(?:^|[\s،,])(?:خالص|خلص|مدفوع كله|دفع كله|مفيش باقي|ما فيش باقي)(?=[\s،,.]|$)/.test(text))
-    set("remain", "خالص");
-  // كلام قبل أول علامة يروح للملاحظات لو لسه فاضية
-  const before = hits.length ? cleanSeg(text.slice(0, hits[0].start)) : "";
-  if (before && before.length > 2 && !seg.notes && !/خالص|خلص/.test(before))
-    set("notes", before.slice(0,600));
-  if (!hits.length && !phone) set("notes", text.slice(0,600));
+  if (notesVal) set("notes", notesVal.slice(0,600));
+  if (deliveryVal) set("delivery", deliveryVal);
+  if (paidVal) set("paid", paidVal);
+  if (remainVal) set("remain", remainVal);
 }
 
 function setVoiceUI(){

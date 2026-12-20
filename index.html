@@ -454,12 +454,12 @@ function renderForm(){
   screenEl.innerHTML = `
     ${backBtn(3)}
     <h2>بيانات الحجز 📝</h2>
-    <p class="hint">اتكلم بصوتك والبيانات هتتوزع على الخانات، أو اكتبها بنفسك لو حابب. كل حاجة هتتحفظ عندك في لوحة التحكم وتوصلك على تيليجرام</p>
+    <p class="hint">اتكلم بصوتك وكل حاجة هتتسكن في خانتها لوحدها، أو اكتبها بنفسك لو حابب. كل حاجة هتتحفظ عندك في لوحة التحكم وتوصلك على تيليجرام</p>
     <div class="summary">${summary}</div>
 
     <div class="voice-box">
       <button type="button" class="btn voice-btn" id="voiceBtn">🎙️ اتكلم وسجّل بصوتك</button>
-      <p class="voice-example">مثال لما تقوله: «الاسم أحمد محمد علي، رقم التليفون 01012345678، عايز مذكرات المحاسبة، معاد التسليم يوم الخميس، دفع خمسين وباقي عليه عشرين»</p>
+      <p class="voice-example">مثال لما تقوله: «الاسم أحمد محمد علي، الرقم 01012345678، الملاحظات مذكرات أسئلة وشرح، الاستلام يوم الخميس، المدفوع خمسين، المتبقي عشرين» — ولو خالص قول: «المتبقي خالص»</p>
       <p class="voice-status" id="voiceStatus" role="status"></p>
       <div class="voice-text" id="voiceText" aria-live="polite"></div>
     </div>
@@ -470,14 +470,22 @@ function renderForm(){
     <label class="f" for="phone">رقم تليفون الطالب *</label>
     <input type="tel" id="phone" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="off">
 
-    <label class="f" for="wanted">الطالب عايز إيه بالظبط؟ *</label>
-    <textarea id="wanted" rows="3" maxlength="600" placeholder="اكتب هنا المذكرات أو الكتب أو الدفاتر اللي عايزها، أو تفاصيل حفلة التخرج"></textarea>
+    <label class="f" for="notes">الملاحظات *</label>
+    <textarea id="notes" rows="3" maxlength="600" placeholder="مثال: مذكرات أسئلة وشرح، أو كتب: كتاب كذا وكتاب كذا"></textarea>
 
-    <label class="f" for="delivery">معاد التسليم</label>
+    <label class="f" for="delivery">معاد الاستلام</label>
     <input type="text" id="delivery" maxlength="60" placeholder="مثال: يوم الخميس الجاي، أو 25 ديسمبر">
 
-    <label class="f" for="notes">ملاحظاتك وتعليقاتك (بينك وبين نفسك)</label>
-    <textarea id="notes" rows="3" maxlength="120" placeholder="أي ملحوظة عايز تفتكرها عن الحجز ده"></textarea>
+    <div class="grid">
+      <div>
+        <label class="f" for="paid">المدفوع</label>
+        <input type="text" id="paid" maxlength="30" inputmode="numeric" placeholder="مثال: 50">
+      </div>
+      <div>
+        <label class="f" for="remain">المتبقي</label>
+        <input type="text" id="remain" maxlength="30" placeholder="مثال: 20 أو خالص">
+      </div>
+    </div>
 
     <div style="height:18px"></div>
     <button class="btn" id="submitBtn">إكمال التسجيل ✅</button>`;
@@ -488,16 +496,16 @@ function renderForm(){
 // إعادة رسم الفورم مع الحفاظ على المكتوب (عند مزامنة الإعدادات)
 function renderFormKeep(){
   const keep = {};
-  ["fullName","phone","wanted","delivery","notes"].forEach(id => keep[id] = document.getElementById(id)?.value || "");
+  ["fullName","phone","notes","delivery","paid","remain"].forEach(id => keep[id] = document.getElementById(id)?.value || "");
   renderForm();
   Object.entries(keep).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
 }
 
 
 /* ================= التسجيل الصوتي وتحويل الكلام لنص =================
-   Web Speech API بلغة ar-EG: زياد يتكلم، والنص يتوزع على الخانات.
-   «دفع كذا» و«باقي عليه كذا» يدخلا في الملاحظات لأن شكل البيانات الحالي
-   لا يحمل خانات دفع منفصلة. الكتابة اليدوية تفضل شغالة دائمًا. */
+   Web Speech API بلغة ar-EG: زياد يتكلم، وكل حاجة تتسكن في خانتها:
+   الاسم، الرقم، الملاحظات (المذكرات/الكتب)، معاد الاستلام، المدفوع،
+   والمتبقي (أو «خالص»). الكتابة اليدوية تفضل شغالة دائمًا. */
 let voiceRec = null, voiceListening = false, voiceFinal = "";
 
 const SPOKEN_DIGITS = {"صفر":"0","واحد":"1","واحدة":"1","واحده":"1","اتنين":"2","اثنين":"2","إثنين":"2",
@@ -507,7 +515,7 @@ const SPOKEN_DIGITS = {"صفر":"0","واحد":"1","واحدة":"1","واحده"
 const SPOKEN_AMOUNTS = {...Object.fromEntries(Object.entries(SPOKEN_DIGITS).map(([k,v])=>[k,+v])),
   "عشرة":10,"عشره":10,"عشرين":20,"تلاتين":30,"ثلاثين":30,"أربعين":40,"اربعين":40,"خمسين":50,
   "ستين":60,"سبعين":70,"تمانين":80,"ثمانين":80,"تسعين":90,"مية":100,"مئة":100,"مائة":100,
-  "ميتين":200,"مائتين":200,"ألف":1000,"الف":1000};
+  "ميتين":200,"مائتين":200,"تلتمية":300,"ربعمية":400,"خمسمية":500,"ستمية":600,"سبعمية":700,"تمنمية":800,"تسعمية":900,"ألف":1000,"الف":1000,"ألفين":2000,"الفين":2000};
 
 function normalizeDigits(t){
   return String(t||"")
@@ -526,7 +534,13 @@ function extractAmount(seg){
   const t = normalizeDigits(seg);
   const d = t.match(/[0-9]+/);
   if (d) return d[0];
-  for (const w of t.split(/\s+/)) if (w in SPOKEN_AMOUNTS) return String(SPOKEN_AMOUNTS[w]);
+  let sum = 0, found = false;
+  for (let w of t.split(/\s+/)){
+    w = w.replace(/^و(?=.)/,"").replace(/جنيه|جنيها|جنية/g,"");
+    if (w in SPOKEN_AMOUNTS){ sum += SPOKEN_AMOUNTS[w]; found = true; }
+  }
+  if (found) return String(sum);
+  if (/خالص|خلص|مدفوع كله|دفع كله/.test(t)) return "خالص";
   return seg.replace(/جنيه|جنيها|جنية/g,"").trim();
 }
 function cleanSeg(t){
@@ -537,42 +551,54 @@ function cleanSeg(t){
 function parseVoiceText(raw){
   const text = normalizeDigits(raw).replace(/\s+/g," ").trim();
   if (!text) return;
+  // [الخانة, العلامة, هل العلامة نفسها جزء من القيمة؟]
   const markers = [
-    ["name",    /(?:الاسم|اسم الطالب|اسم الطالبة|اسمه|اسمها)(?=[\s:،,]|$)/g],
-    ["phone",   /(?:رقم التليفون|رقم الموبايل|رقم الهاتف|التليفون|الموبايل|رقمه|رقمها)(?=[\s:،,]|$)/g],
-    ["wanted",  /(?:المطلوب|عايز|عاوز|طالب|طالبة|محتاج|محتاجة)(?=[\s:،,]|$)/g],
-    ["delivery",/(?:معاد التسليم|ميعاد التسليم|موعد التسليم|التسليم|المعاد|الميعاد)(?=[\s:،,]|$)/g],
-    ["paid",    /(?:دفع|دافع|دافعة|المدفوع)(?=[\s:،,]|$)/g],
-    ["remain",  /(?:باقي عليه|باقي عليها|الباقي عليه|الباقي|باقي)(?=[\s:،,]|$)/g],
-    ["notes",   /(?:ملاحظات|ملحوظة|ملاحظة)(?=[\s:،,]|$)/g],
+    ["name",    /(?:الاسم|اسم الطالب|اسم الطالبة|اسمه|اسمها)(?=[\s:،,]|$)/g, false],
+    ["phone",   /(?:رقم التليفون|رقم الموبايل|رقم الهاتف|الرقم|التليفون|الموبايل|رقمه|رقمها)(?=[\s:،,]|$)/g, false],
+    ["notes",   /(?:الملاحظات|ملاحظات|ملحوظة|ملاحظة|المطلوب)(?=[\s:،,]|$)/g, false],
+    ["notes",   /(?:عايز|عاوز|محتاج|محتاجة)(?=[\s:،,]|$)/g, false],
+    ["notes",   /(?:المذكرات|مذكرات|الكتب|كتب|كتاب|دفاتر التحضير|حفلة التخرج)(?=[\s:،,]|$)/g, true],
+    ["delivery",/(?:معاد الاستلام|ميعاد الاستلام|موعد الاستلام|الاستلام|معاد التسليم|ميعاد التسليم|موعد التسليم|التسليم|المعاد|الميعاد)(?=[\s:،,]|$)/g, false],
+    ["paid",    /(?:المدفوع|دفع|دافع|دافعة)(?=[\s:،,]|$)/g, false],
+    ["remain",  /(?:المتبقي|المتبقى|باقي عليه|باقي عليها|الباقي عليه|الباقي|باقي)(?=[\s:،,]|$)/g, false],
   ];
-  const hits = [];
-  for (const [key, re] of markers){
-    let m; while ((m = re.exec(text))) hits.push({key, start:m.index, end:m.index + m[0].length});
+  let hits = [];
+  for (const [key, re, keep] of markers){
+    let m; while ((m = re.exec(text))) hits.push({key, keep, start:m.index, end:m.index + m[0].length});
   }
-  hits.sort((a,b) => a.start - b.start);
+  // الأطول أولًا عند التداخل (اسم الطالب قبل الطالب، معاد الاستلام قبل الاستلام)
+  hits.sort((a,b) => a.start - b.start || (b.end-b.start) - (a.end-a.start));
+  const kept = [];
+  for (const h of hits){
+    if (kept.length && h.start < kept[kept.length-1].end) continue;
+    kept.push(h);
+  }
+  hits = kept;
   const seg = {};
   hits.forEach((h,i) => {
     const end = i + 1 < hits.length ? hits[i+1].start : text.length;
-    const val = cleanSeg(text.slice(h.end, end));
-    if (val && !seg[h.key]) seg[h.key] = val;
+    const val = cleanSeg(text.slice(h.keep ? h.start : h.end, end));
+    if (!val) return;
+    if (h.key === "notes" && seg.notes) seg.notes += " " + val;
+    else if (!seg[h.key]) seg[h.key] = val;
   });
   const set = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
 
   if (seg.name) set("fullName", seg.name.replace(/[0-9]+/g,"").trim());
   const phone = extractPhone(seg.phone || "") || extractPhone(text);
   if (phone) set("phone", phone);
-  if (seg.wanted) set("wanted", seg.wanted);
+  if (seg.notes) set("notes", seg.notes.slice(0,600));
   if (seg.delivery) set("delivery", /^(السبت|الأحد|الاحد|الاتنين|الاثنين|الثلاثاء|التلات|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه)(?=\s|$)/.test(seg.delivery) ? "يوم " + seg.delivery : seg.delivery);
-
-  const noteParts = [];
-  if (seg.paid)   noteParts.push("دفع: " + extractAmount(seg.paid));
-  if (seg.remain) noteParts.push("باقي عليه: " + extractAmount(seg.remain));
-  if (seg.notes)  noteParts.push(seg.notes);
+  if (seg.paid)   set("paid", extractAmount(seg.paid));
+  if (seg.remain) set("remain", extractAmount(seg.remain));
+  // «خالص» لوحدها في أي مكان تعني المتبقي خالص
+  if (!seg.remain && /(?:^|[\s،,])(?:خالص|خلص|مدفوع كله|دفع كله|مفيش باقي|ما فيش باقي)(?=[\s،,.]|$)/.test(text))
+    set("remain", "خالص");
+  // كلام قبل أول علامة يروح للملاحظات لو لسه فاضية
   const before = hits.length ? cleanSeg(text.slice(0, hits[0].start)) : "";
-  if (before && before.length > 2) noteParts.push(before);
-  if (!hits.length && !phone) noteParts.push(text);
-  if (noteParts.length) set("notes", noteParts.join(" — ").slice(0,120));
+  if (before && before.length > 2 && !seg.notes && !/خالص|خلص/.test(before))
+    set("notes", before.slice(0,600));
+  if (!hits.length && !phone) set("notes", text.slice(0,600));
 }
 
 function setVoiceUI(){
@@ -672,22 +698,25 @@ async function submitOrder(){
   clearErr();
   const fullName = $("#fullName").value.trim().replace(/\s+/g, " ");
   const phone = $("#phone").value.trim().replace(/[\s-]/g, "");
-  const wanted = $("#wanted").value.trim();
-  const delivery = $("#delivery").value.trim();
   const myNotes = $("#notes").value.trim();
+  const delivery = $("#delivery").value.trim();
+  const paid = $("#paid").value.trim();
+  const remain = $("#remain").value.trim();
 
   if (fullName.length < 8) return showErr("اكتب اسم الطالب كامل.");
   if (!/^01[0-9]{9}$/.test(phone)) return showErr("اكتب رقم تليفون مصري صحيح من ١١ رقم بيبدأ بـ 01.");
-  if (!wanted) return showErr("اكتب الطالب عايز إيه بالظبط.");
+  if (!myNotes) return showErr("اكتب الملاحظات: المذكرات أو الكتب المطلوبة.");
 
-  // الحقول الجديدة بتتخزن داخل الشكل الحالي المسموح به في قواعد Firestore والـ Worker:
-  // المطلوب في subjects (مقسّم أجزاء صغيرة عشان رسالة تيليجرام)،
-  // ومعاد التسليم والملاحظات في notes، و transferTo = ZIZO علامة التسجيل الجديد.
+  // التخزين داخل الشكل الحالي المسموح به في قواعد Firestore والـ Worker:
+  // الملاحظات (المذكرات/الكتب) في subjects مقسّمة أجزاء صغيرة عشان رسالة تيليجرام،
+  // ومعاد الاستلام والمدفوع والمتبقي في notes بصياغة منظمة،
+  // و transferTo = ZIZO علامة التسجيل الجديد.
   const chunks = [];
-  for (let i = 0; i < wanted.length && chunks.length < 20; i += 55)
-    chunks.push(wanted.slice(i, i + 55));
-  const notes = [delivery ? `معاد التسليم: ${delivery}` : "",
-                 myNotes ? `ملاحظات: ${myNotes}` : ""].filter(Boolean).join(" | ").slice(0, 200);
+  for (let i = 0; i < myNotes.length && chunks.length < 20; i += 55)
+    chunks.push(myNotes.slice(i, i + 55));
+  const notes = [delivery ? `معاد الاستلام: ${delivery}` : "",
+                 paid ? `مدفوع: ${paid}` : "",
+                 remain ? `متبقي: ${remain}` : ""].filter(Boolean).join(" | ").slice(0, 200);
 
   const btn = $("#submitBtn");
   btn.disabled = true; btn.textContent = "جاري الحفظ والإرسال…";
@@ -901,7 +930,7 @@ async function showAdmin(){
 
     <section class="admin-sec" id="secOrders">
     <h2>🧾 التسجيلات</h2>
-    <input type="text" id="orderSearch" placeholder="🔎 ابحث بالاسم أو التليفون أو القسم أو المطلوب…">
+    <input type="text" id="orderSearch" placeholder="🔎 ابحث بالاسم أو التليفون أو القسم أو الملاحظات…">
     <div id="ordersList"><p class="hint" style="margin-top:14px">جاري التحميل…</p></div>
     </section>
 
@@ -939,16 +968,26 @@ async function showAdmin(){
     $("#ordersList").innerHTML = list.length ? list.map(o => {
       const isZizo = o.transferTo === "ZIZO";
       const wanted = Array.isArray(o.subjects) ? o.subjects.join(isZizo ? "" : "، ") : "";
+      const parts = {};
+      if (isZizo) String(o.notes || "").split("|").forEach(x => {
+        const m = x.trim().match(/^([^:]+):\s*(.*)$/); if (m) parts[m[1].trim()] = m[2].trim();
+      });
+      const deliveryTxt = parts["معاد الاستلام"] || parts["معاد التسليم"] || "";
+      const paidTxt = parts["مدفوع"] || "", remainTxt = parts["متبقي"] || "";
+      const rawNotes = isZizo && (deliveryTxt || paidTxt || remainTxt) ? (parts["ملاحظات"] || "") : (o.notes || "");
       return `
       <div class="order ${o.status === "جديد" ? "new" : ""}">
         <div class="row"><b>${esc(o.fullName)}</b><span class="status">${esc(o.status)}</span></div>
         ${esc(o.year || "")} — قسم ${esc(o.department || "")}<br>
         <b>${esc(o.productLabel)}</b>${isZizo ? "" : ` — ${money(o.price)}`}<br>
-        ${wanted ? `📝 ${isZizo ? "المطلوب" : "المواد"}: ${esc(wanted)}<br>` : ""}
+        ${wanted ? `📝 ${isZizo ? "الملاحظات" : "المواد"}: ${esc(wanted)}<br>` : ""}
+        ${deliveryTxt ? `📅 معاد الاستلام: <b>${esc(deliveryTxt)}</b><br>` : ""}
+        ${paidTxt ? `💵 المدفوع: <b>${esc(paidTxt)}</b><br>` : ""}
+        ${remainTxt ? `🧾 المتبقي: <b>${esc(remainTxt)}</b><br>` : ""}
         📱 ${esc(o.phone)}<br>
         ${isZizo ? "" : `💸 حوّل على: ${esc(o.transferTo)}<br>
         🧾 رقم العملية: <b>${esc(o.operationNumber || "بدون رقم عملية (اتصالات كاش)")}</b><br>`}
-        ${o.notes ? `🗒️ ${isZizo ? "" : "ملاحظات الكاب: "}<b>${esc(o.notes)}</b><br>` : ""}
+        ${rawNotes ? `🗒️ ${isZizo ? "" : "ملاحظات الكاب: "}<b>${esc(rawNotes)}</b><br>` : ""}
         🕐 ${o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString("ar-EG") :
               o.createdAt ? new Date(o.createdAt).toLocaleString("ar-EG") : ""}
         ${!isZizo && /^data:image\/(jpeg|png|webp);base64,/.test(o.screenshot || "") ? `<img src="${esc(o.screenshot)}" alt="سكرين التحويل" onclick="window.open(this.src)">` : ""}
